@@ -159,6 +159,7 @@ export default {
   'Data do pagamento': 'Payment date',
   'Valor recebido (R$)': 'Amount received (R$)',
   'Pix recebido por fora': 'Pix received directly',
+  'Vencimento:': 'Due date:',
   'Estender teste em +3 dias': 'Extend trial by 3 days',
   'Ex.: O plano para quem trabalha sozinho': 'E.g.: The plan for solo practitioners',
   'Excluir do banco de dados': 'Delete from the database',

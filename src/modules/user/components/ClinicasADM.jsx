@@ -247,6 +247,11 @@ export default function ClinicasADM() {
                             <span className={`badge${status.tom ? ` badge--${status.tom}` : ''}`}>{status.rotulo}</span>
                           )}
                         </span>
+                        {assinatura?.proximaCobranca && (
+                          <span className="clinica-situacao__ate">
+                            {tr('Vencimento:')} <strong>{formatarData(assinatura.proximaCobranca)}</strong>
+                          </span>
+                        )}
                         {assinatura?.acesso?.ate && (
                           <span className="clinica-situacao__ate">
                             {assinatura.acesso.liberado ? tr('Acesso até') : tr('Venceu em')} {formatarData(assinatura.acesso.ate)}

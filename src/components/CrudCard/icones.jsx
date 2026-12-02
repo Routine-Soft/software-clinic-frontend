@@ -59,6 +59,13 @@ export const IconeCadeadoAberto = () => (
     <path d="M7 11V7a5 5 0 0 1 9.9-1" />
   </Icone>
 )
+export const IconeDinheiro = () => (
+  <Icone>
+    <rect x="2" y="6" width="20" height="12" rx="2" />
+    <circle cx="12" cy="12" r="2.5" />
+    <path d="M6 12h.01M18 12h.01" />
+  </Icone>
+)
 export const IconeTrocar = () => (
   <Icone>
     <path d="m17 2 4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3" />

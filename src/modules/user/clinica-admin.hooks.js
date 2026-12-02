@@ -8,6 +8,7 @@ import {
   apagarAdmin,
   trocarPlanoAdmin,
   estenderTesteAdmin,
+  confirmarPagamentoAdmin,
   definirRevogacaoAdmin,
   redefinirSenhaAdmin,
 } from "./clinica-admin.api";
@@ -180,6 +181,20 @@ export function useAdmins(busca = '') {
     }
   }
 
+  async function confirmarPagamento(id, dados) {
+    setError(null);
+    setSuccessMessage(null);
+    try {
+      const response = await confirmarPagamentoAdmin(id, dados);
+      setSuccessMessage(response.message);
+      await refreshAdmins();
+      return true;
+    } catch (err) {
+      setError(err);
+      return false;
+    }
+  }
+
   async function estenderTeste(id) {
     setError(null);
     setSuccessMessage(null);
@@ -219,6 +234,7 @@ export function useAdmins(busca = '') {
     removeAdmin,
     trocarPlano,
     estenderTeste,
+    confirmarPagamento,
     redefinirSenha,
     definirRevogacao,
     refreshAdmins,

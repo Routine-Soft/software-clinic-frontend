@@ -43,6 +43,12 @@ export async function redefinirSenhaAdmin(id, novaSenha) {
   return response;
 }
 
+// Pix recebido direto na chave: dados = { planoId, dataPagamento: 'AAAA-MM-DD', valor }.
+export async function confirmarPagamentoAdmin(id, dados) {
+  const response = await httpClient.post(`/users/admins/${id}/pagamento-manual`, dados);
+  return response;
+}
+
 export async function estenderTesteAdmin(id) {
   const response = await httpClient.patch(`/users/admins/${id}/estender-teste`);
   return response;

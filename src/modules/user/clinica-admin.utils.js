@@ -24,4 +24,16 @@ export function tempoDeCasa(desde, agora = new Date()) {
   return resto ? `${textoAnos} e ${textoMeses}` : textoAnos;
 }
 
-export const ROTULO_METODO_PAGAMENTO = { pix: tr('Pix'), recorrente: tr('Cartão'), credito: tr('Desconto de indicação'), stripe: tr('Cartão internacional (Stripe)') };
+// Hoje no calendário do aparelho, no formato do campo de data (AAAA-MM-DD).
+export function hojeIso(agora = new Date()) {
+  return agora.toLocaleDateString('en-CA');
+}
+
+// Mensalidade da clínica no plano: quem assinava antes de um aumento mantém o preço travado.
+export function valorDoPlano(assinatura, plano) {
+  const travado = assinatura?.precoTravado;
+  if (travado?.valor != null && travado.planoId === plano._id) return Math.min(travado.valor, plano.preco);
+  return plano.preco;
+}
+
+export const ROTULO_METODO_PAGAMENTO = { pix_manual: tr('Pix recebido por fora'), pix: tr('Pix'), recorrente: tr('Cartão'), credito: tr('Desconto de indicação'), stripe: tr('Cartão internacional (Stripe)') };

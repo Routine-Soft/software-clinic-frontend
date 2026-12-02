@@ -12,6 +12,7 @@ import {
   IconeCheck,
   IconeX,
   IconeTrocar,
+  IconeDinheiro,
   IconeRelogioMais,
   IconeChave,
   IconeCadeado,
@@ -23,6 +24,7 @@ import NovoAdminModal from './NovoAdminModal';
 import EditarAdminModal from './EditarAdminModal';
 import TrocarPlanoModal from './TrocarPlanoModal';
 import RedefinirSenhaAdminModal from './RedefinirSenhaAdminModal';
+import PagamentoManualModal from './PagamentoManualModal';
 import DetalhesClinicaModal from './DetalhesClinicaModal';
 import RelatorioClinicaModal from './RelatorioClinicaModal';
 import { tempoDeCasa } from '../clinica-admin.utils';
@@ -44,18 +46,19 @@ const STATUS_INFO = {
 
 export default function ClinicasADM() {
   const [busca, setBusca] = useState('');
-  const { admins, loading, error, successMessage, addAdmin, editAdmin, removeAdmin, trocarPlano, estenderTeste, definirRevogacao, redefinirSenha } = useAdmins(busca);
+  const { admins, loading, error, successMessage, addAdmin, editAdmin, removeAdmin, trocarPlano, estenderTeste, definirRevogacao, redefinirSenha, confirmarPagamento } = useAdmins(busca);
 
   const [criando, setCriando] = useState(false);
   const [editando, setEditando] = useState(null);
   const [trocandoPlanoDe, setTrocandoPlanoDe] = useState(null);
   const [redefinindoSenhaDe, setRedefinindoSenhaDe] = useState(null);
+  const [pagamentoDe, setPagamentoDe] = useState(null);
   const [detalhesDe, setDetalhesDe] = useState(null);
   const [relatorioDe, setRelatorioDe] = useState(null);
   const [confirmando, setConfirmando] = useState(null); // { id, acao: 'excluir' | 'revogar' }
 
   const resumoContagem = useMemo(() => `${admins.length} ${admins.length === 1 ? tr('clínica') : tr('clínicas')}`, [admins.length]);
-  const algumModalAberto = criando || !!editando || !!trocandoPlanoDe || !!redefinindoSenhaDe;
+  const algumModalAberto = criando || !!editando || !!trocandoPlanoDe || !!redefinindoSenhaDe || !!pagamentoDe;
 
   function fecharConfirmacao() {
     setConfirmando(null);
@@ -150,6 +153,10 @@ export default function ClinicasADM() {
                 const noBasic = assinatura?.acesso?.nivel === 'basic';
                 const podeEstenderTeste = assinatura && assinatura.status !== 'ativa'
                   && !(assinatura.status === 'cancelada' && assinatura.acesso?.liberado);
+
+                // Pix por fora é em reais; com o cartão ativo a cobrança já é automática.
+                const podeConfirmarPagamento = (admin.pais ?? 'BR') === 'BR'
+                  && !(assinatura?.status === 'ativa' && ['recorrente', 'stripe'].includes(assinatura.cobranca));
 
                 return (
                   <tr key={admin._id} style={{ '--i': Math.min(index, 12) }}>
@@ -277,6 +284,11 @@ export default function ClinicasADM() {
                           <button type="button" className="icon-btn" title={tr('Trocar plano')} aria-label={tr('Trocar plano de {nomeEmpresa}', { nomeEmpresa: admin.nomeEmpresa })} onClick={() => setTrocandoPlanoDe(admin)}>
                             <IconeTrocar />
                           </button>
+                          {podeConfirmarPagamento && (
+                            <button type="button" className="icon-btn" title={tr('Confirmar pagamento')} aria-label={tr('Confirmar pagamento de {nomeEmpresa}', { nomeEmpresa: admin.nomeEmpresa })} onClick={() => setPagamentoDe(admin)}>
+                              <IconeDinheiro />
+                            </button>
+                          )}
                           <button type="button" className="icon-btn" title={tr('Redefinir senha')} aria-label={tr('Redefinir senha de {nomeEmpresa}', { nomeEmpresa: admin.nomeEmpresa })} onClick={() => setRedefinindoSenhaDe(admin)}>
                             <IconeChave />
                           </button>
@@ -355,6 +367,16 @@ export default function ClinicasADM() {
           erro={error}
           onSave={redefinirSenha}
           onClose={() => setRedefinindoSenhaDe(null)}
+        />
+      )}
+
+      {pagamentoDe && (
+        <PagamentoManualModal
+          key={pagamentoDe._id}
+          admin={pagamentoDe}
+          erro={error}
+          onSave={confirmarPagamento}
+          onClose={() => setPagamentoDe(null)}
         />
       )}
 

@@ -6,4 +6,4 @@ export const PERIODOS = [
   ['anual', tr('Anual')],
 ];
 
-export const ROTULO_PERIODO = { diario: 'hoje', semanal: tr('nesta semana'), mensal: tr('neste mês'), anual: tr('neste ano') };
+export const ROTULO_PERIODO = { diario: tr('hoje'), semanal: tr('nesta semana'), mensal: tr('neste mês'), anual: tr('neste ano') };

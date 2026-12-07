@@ -20,42 +20,7 @@
 :where(.agenda-chip, .agenda-ev, .agenda-legenda__item)[data-cor='6'] { --ev: light-dark(#c2410c, #fb923c); }
 :where(.agenda-chip, .agenda-ev, .agenda-legenda__item)[data-cor='7'] { --ev: light-dark(#0369a1, #38bdf8); }
 
-/* ---------- Topo, manual e calendário + "Agenda de hoje" ---------- */
-
-.agenda-topo {
-  margin-bottom: 16px;
-}
-
-.agenda-manual {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 10px 14px;
-  margin: 0 0 14px;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  color: var(--text-muted);
-  background: var(--primary-soft);
-  border: 1px solid var(--primary-ring);
-  border-radius: var(--radius-md);
-  animation: fadeInUp 0.5s var(--ease) 0.1s backwards;
-}
-
-.agenda-manual strong {
-  color: var(--text);
-}
-
-.agenda-manual__icone {
-  display: grid;
-  flex: none;
-  color: var(--primary);
-}
-
-.agenda-manual__icone svg {
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
-}
+/* ---------- Calendário + "Agenda de hoje" ---------- */
 
 .agenda-layout {
   display: grid;
@@ -494,10 +459,11 @@
 }
 
 .agenda-chip {
+  /* Um embaixo do outro: horário, paciente e quem atende. */
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0 6px;
-  align-items: baseline;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  align-items: start;
   width: 100%;
   min-width: 0;
   padding: 3px 6px 3px 7px;
@@ -539,7 +505,6 @@
 
 /* Quem atende, embaixo do nome do paciente. */
 .agenda-chip__prof {
-  grid-column: 2;
   min-width: 0;
   overflow: hidden;
   font-size: 0.68rem;
@@ -1056,9 +1021,25 @@
 
 .agenda-hoje__confirmar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 6px 6px 8px;
+  flex-wrap: nowrap;
+  gap: 4px;
+  /* alinhado com o nome do paciente, embaixo dele */
+  padding: 0 6px 8px 54px;
+}
+
+/* Botões pequenos e do tamanho do texto (não esticam até o fim da lista). */
+.agenda-hoje__confirmar .btn {
+  flex: none;
+  gap: 4px;
+  padding: 3px 8px;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.agenda-hoje__confirmar .btn svg {
+  width: 12px;
+  height: 12px;
 }
 
 .agenda-alerta {
@@ -1111,11 +1092,6 @@
   color: #fff;
   background: var(--success);
   border-color: var(--success);
-}
-
-.agenda-hoje__confirmar .confirmar-acoes__atendido,
-.agenda-hoje__confirmar .btn--danger {
-  flex: 1;
 }
 
 .confirmar-janela {
@@ -1299,6 +1275,111 @@
 .pagamento-modo__resumo {
   margin: 0;
   font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* ---------- Aviso ao profissional: paciente ainda não pagou na recepção ---------- */
+
+.aviso-pagamento {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 18px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--warning);
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-md);
+  animation: slideDown 0.25s var(--ease);
+}
+
+.aviso-pagamento svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.aviso-pagamento p {
+  margin: 0;
+}
+
+.aviso-pagamento--forte {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso-pagamento {
+    animation: none;
+  }
+}
+
+/* ---------- Horário da clínica (Configurações): dias e horas em que ela não atende ---------- */
+
+.agenda-fechado-selo {
+  align-self: flex-start;
+  padding: 1px 8px;
+  font-size: 0.7rem;
+  font-weight: 650;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border-radius: 999px;
+}
+
+.agenda-celula.is-fechada {
+  background-image: repeating-linear-gradient(135deg, transparent 0 8px, var(--border) 8px 9px);
+}
+
+.agenda-tempo__fechado {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(135deg, transparent 0 8px, var(--border) 8px 9px);
+  opacity: 0.7;
+}
+
+/* ---------- Lista lateral: busca e "em aberto de outros dias" (veio do Lolita Bronze) ---------- */
+
+.agenda-hoje__busca {
+  margin-bottom: 4px;
+}
+
+.agenda-hoje__anteriores {
+  display: grid;
+  gap: 6px;
+  padding: 12px 10px 10px;
+  margin-bottom: 4px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--warning) 18%, var(--surface)), color-mix(in srgb, var(--warning) 9%, var(--surface)));
+  border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+  border-radius: var(--radius-md);
+  box-shadow: inset 3px 0 0 var(--warning);
+}
+
+.agenda-hoje__anteriores .agenda-hoje__lista {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.agenda-hoje__titulo--alerta {
+  color: color-mix(in srgb, var(--warning) 70%, var(--text));
+}
+
+.agenda-hoje__urgente {
+  padding: 8px 10px;
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--warning) 75%, var(--text));
+  background: var(--warning-soft);
+  border-radius: var(--radius-sm);
+}
+
+.agenda-hoje__nota {
+  padding: 0 6px;
+  margin: 0;
+  font-size: 0.78rem;
   line-height: 1.5;
   color: var(--text-muted);
 }

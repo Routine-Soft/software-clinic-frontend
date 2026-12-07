@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import EtiquetaPagamento from './EtiquetaPagamento';
 import { useEffect, useMemo, useRef } from 'react';
 import {
@@ -13,7 +14,8 @@ const INICIO_PADRAO = 7;
 const FIM_PADRAO = 20;
 const ALTURA_MINIMA_DETALHES = 52;
 
-export default function AgendaGradeTempo({ dias, porDia, corDe, descrever = descreverAgendamento, hoje, agora, detalhado, onAbrir, onNovoEm, onIrParaDia }) {
+// `horarioDe(iso)`: horário da clínica no dia ({ aberto, inicio, fim }); as horas em que ela não atende ficam sombreadas.
+export default function AgendaGradeTempo({ dias, porDia, corDe, descrever = descreverAgendamento, hoje, agora, detalhado, onAbrir, onNovoEm, onIrParaDia, horarioDe = null }) {
   const rolagemRef = useRef(null);
 
   const posicionados = useMemo(
@@ -39,6 +41,15 @@ export default function AgendaGradeTempo({ dias, porDia, corDe, descrever = desc
 
   const horas = Array.from({ length: horaFinal - horaInicial }, (_, i) => horaInicial + i);
   const alturaTotal = horas.length * HORA_PX;
+
+  // Faixas sem atendimento do dia (antes de abrir e depois de fechar; o dia todo se estiver fechado), em px.
+  function faixasFechadas(iso) {
+    const horario = horarioDe?.(iso);
+    if (!horario) return [];
+    if (!horario.aberto) return [{ top: 0, height: alturaTotal }];
+    const px = (hhmm) => Math.min(Math.max((Number(hhmm.slice(0, 2)) + Number(hhmm.slice(3)) / 60 - horaInicial) * HORA_PX, 0), alturaTotal);
+    return [{ top: 0, height: px(horario.inicio) }, { top: px(horario.fim), height: alturaTotal - px(horario.fim) }].filter((f) => f.height > 0);
+  }
   const chave = `${paraISO(dias[0])}-${dias.length}`;
   const contemHoje = dias.some((dia) => paraISO(dia) === hoje);
   const minutosAgora = agora.getHours() * 60 + agora.getMinutes();
@@ -76,6 +87,7 @@ export default function AgendaGradeTempo({ dias, porDia, corDe, descrever = desc
                 >
                   <span className="agenda-tempo__dia-nome">{NOMES_DIAS_CURTOS[dia.getDay()]}</span>
                   <span className="agenda-tempo__dia-numero">{dia.getDate()}</span>
+                  {horarioDe?.(iso)?.aberto === false && <span className="agenda-fechado-selo">{tr('Fechado')}</span>}
                 </button>
               );
             })}
@@ -96,6 +108,9 @@ export default function AgendaGradeTempo({ dias, porDia, corDe, descrever = desc
                   className={`agenda-tempo__coluna${iso === hoje ? ' is-hoje' : ''}`}
                   onClick={(e) => handleClickColuna(e, iso)}
                 >
+                  {faixasFechadas(iso).map((f) => (
+                    <div key={f.top} className="agenda-tempo__fechado" style={{ top: f.top, height: f.height }} aria-hidden="true" />
+                  ))}
                   {posicionados.get(iso).map(({ agenda, inicio, fim, coluna, colunas }) => {
                     const altura = ((fim - inicio) / 60) * HORA_PX;
                     const { nome, sub, extra, titulo } = descrever(agenda, detalhado);
@@ -116,10 +131,10 @@ export default function AgendaGradeTempo({ dias, porDia, corDe, descrever = desc
                         }}
                         onClick={() => onAbrir(agenda)}
                       >
-                        <span className="agenda-ev__nome">{nome}</span>
-                        {altura >= ALTURA_MINIMA_DETALHES && <EtiquetaPagamento agenda={agenda} />}
-                        {sub && <span className="agenda-ev__prof">{sub}</span>}
                         <span className="agenda-ev__hora">{agenda.horaInicio} – {agenda.horaFim}</span>
+                        <span className="agenda-ev__nome">{nome}</span>
+                        {sub && <span className="agenda-ev__prof">{sub}</span>}
+                        {altura >= ALTURA_MINIMA_DETALHES && <EtiquetaPagamento agenda={agenda} />}
                         {(detalhado || altura >= 70) && extra && <span className="agenda-ev__extra">{extra}</span>}
                       </button>
                     );

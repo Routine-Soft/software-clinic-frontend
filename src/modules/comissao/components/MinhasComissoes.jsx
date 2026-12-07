@@ -62,7 +62,10 @@ export default function MinhasComissoes() {
           valor={formatarPreco(dados?.aReceber?.total)}
           loading={loading}
           detalhe={dados?.aReceber?.quantidade
-            ? tr('{p0} aguardando pagamento da clínica', { p0: plural(dados.aReceber.quantidade, 'atendimento', 'atendimentos') })
+            ? [
+              tr('{p0} aguardando pagamento da clínica', { p0: plural(dados.aReceber.quantidade, 'atendimento', 'atendimentos') }),
+              dados.aReceber.descontado > 0 && tr('já descontado {valor} que você recebeu direto dos pacientes', { valor: formatarPreco(dados.aReceber.descontado) }),
+            ].filter(Boolean).join(' · ')
             : tr('Nada pendente no momento')}
         />
         <ComissaoKpi
@@ -112,9 +115,12 @@ export default function MinhasComissoes() {
                   <td className="nowrap">{formatDataBR(item.data)} · {item.horaInicio}</td>
                   <td>{item.paciente ?? '—'}</td>
                   <td>{item.servico ?? '—'}<span className="comissao-pessoa__sub"> · {item.convenio ?? tr('Particular')}</span></td>
-                  <td className="table__num">{item.comissao > 0 ? textoComissaoCalculada(item.comissao, item.comissaoPercentual) : '—'}</td>
+                  <td className="table__num">
+                    {item.comissao > 0 ? textoComissaoCalculada(item.comissao, item.comissaoPercentual) : '—'}
+                    {item.pagoAoProfissional > 0 && <span className="comissao-pessoa__sub"> · {tr('recebeu {valor} do paciente', { valor: formatarPreco(item.pagoAoProfissional) })}</span>}
+                  </td>
                   <td>
-                    {item.comissao <= 0
+                    {item.comissao <= 0 && !item.pagoAoProfissional
                       ? <span className="badge">{tr('Sem repasse')}</span>
                       : item.paga
                         ? <span className="badge badge--success">{tr('Recebido')}</span>

@@ -36,8 +36,9 @@ export async function definirFaltaAgenda(id, faltou) {
   return response;
 }
 
-export async function marcarPagamentoAgenda(id, pago, parcela) {
-  const response = await httpClient.patch(`/agendas/${id}/pagamento`, { pago, parcela });
+// `comProfissional`: o paciente pagou direto ao profissional (o valor sai do repasse dele).
+export async function marcarPagamentoAgenda(id, pago, parcela, comProfissional = false) {
+  const response = await httpClient.patch(`/agendas/${id}/pagamento`, { pago, parcela, comProfissional });
   return response;
 }
 

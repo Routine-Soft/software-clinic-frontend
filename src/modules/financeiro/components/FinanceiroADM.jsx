@@ -9,6 +9,7 @@ import LancamentoModal from './LancamentoModal';
 import AtendimentoFinanceiroModal from './AtendimentoFinanceiroModal';
 import RepassesSecao from './RepassesSecao';
 import ExtratoSecao from './ExtratoSecao';
+import ProfissionaisSecao from './ProfissionaisSecao';
 import { IconeMais } from '@/components/CrudCard/icones';
 import '../financeiro.css';
 import { tr } from '@/i18n';
@@ -106,6 +107,8 @@ export default function FinanceiroADM() {
         />
         <RepassesSecao key={versaoRepasses} onPago={recarregar} />
       </div>
+
+      <ProfissionaisSecao linhas={dados?.porProfissional} loading={loading} />
 
       <ExtratoSecao
         key={`${filtro.periodo}-${filtro.data}`}

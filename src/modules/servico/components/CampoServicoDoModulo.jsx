@@ -1,7 +1,6 @@
-import { ROTULO_MODULO } from '../servico.form';
 import { tr } from '@/i18n';
 
-// Escolha do serviço de uma avaliação: só aparecem os serviços marcados com aquele módulo em "Usado em".
+// Escolha do serviço de uma avaliação: aparece o serviço padrão do sistema daquele tipo de avaliação.
 export default function CampoServicoDoModulo({ id, modulo, servicos, value, onChange }) {
   const doModulo = servicos.filter((servico) => servico.modulo === modulo);
 
@@ -14,11 +13,7 @@ export default function CampoServicoDoModulo({ id, modulo, servicos, value, onCh
           <option key={servico._id} value={servico._id}>{servico.nome}</option>
         ))}
       </select>
-      {doModulo.length === 0 && (
-        <p className="field__hint">
-          {tr('Para vincular o preço, cadastre o serviço em Serviços → Adicionar → modelo "{p0}".', { p0: ROTULO_MODULO[modulo] })}
-        </p>
-      )}
+      <p className="field__hint">{tr('O preço e o repasse se ajustam em Serviços.')}</p>
     </div>
   );
 }

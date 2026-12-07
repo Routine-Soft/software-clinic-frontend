@@ -33,6 +33,7 @@ import AssinaturasPlanos from './modules/assinatura/components/AssinaturasPlanos
 import PacienteCard from './modules/paciente/components/PacienteCard';
 import DashboardAdmin from './pages/DashboardAdmin/DashboardAdmin';
 import FinanceiroADM from './modules/financeiro/components/FinanceiroADM';
+import Configuracao from './modules/configuracao/components/Configuracao';
 import MinhasComissoes from './modules/comissao/components/MinhasComissoes';
 
 
@@ -53,6 +54,8 @@ import AnamneseImpressao from '@/modules/anamnese/components/AnamneseImpressao'
 import ProntuarioImpressao from '@/modules/prontuario/components/ProntuarioImpressao'
 import ProtectedRoute from '@/components/ProtectedRoute'
 import WhatsappPage from '@/modules/whatsapp/components/WhatsappPage'
+import AgendarPagina from '@/modules/agendar/components/AgendarPagina'
+import ReservaPagina from '@/modules/agendar/components/ReservaPagina'
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 
 function App() {
@@ -66,6 +69,9 @@ function App() {
           {/* Painel da TV da sala de espera: sem login, a TV se conecta por código. */}
           <Route path="/tv" element={<PainelTv />} />
           <Route path="/assinar/:token" element={<AssinarTermo />} />
+          {/* Link de agendamento online da clínica: o paciente marca e paga sem login. */}
+          <Route path="/agendar/:slug" element={<AgendarPagina />} />
+          <Route path="/agendamento/:codigo" element={<ReservaPagina />} />
           <Route path="/redefinir-senha/:codigo" element={<RedefinirSenha />} />
           <Route path="/afiliados" element={<ProgramaAfiliados />} />
           <Route path="/termos" element={<TermosPagina termos={TERMOS_CLINICA} />} />
@@ -401,6 +407,17 @@ function App() {
               <ProtectedRoute requiredRoles={['admin', 'super_admin']}>
                 <MainLayout>
                   <FinanceiroADM />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/configuracoes"
+            element={
+              <ProtectedRoute requiredRoles={['admin', 'recepcao', 'super_admin']}>
+                <MainLayout>
+                  <Configuracao />
                 </MainLayout>
               </ProtectedRoute>
             }

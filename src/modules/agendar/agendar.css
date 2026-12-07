@@ -1,0 +1,651 @@
+/* Página pública de agendamento online (o paciente usa pelo celular). */
+
+.agendar {
+  min-height: 100dvh;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 16px 120px;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  color: var(--text);
+}
+
+.agendar--sem-barra {
+  padding-bottom: 32px;
+}
+
+/* ---------- Topo ---------- */
+
+.agendar-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-sm);
+}
+
+.agendar-topo__marca {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--gradient-primary);
+  color: var(--on-primary);
+  font-weight: 700;
+  font-size: 1.2rem;
+  box-shadow: var(--shadow-primary);
+}
+
+.agendar-topo__textos {
+  flex: 1;
+  min-width: 0;
+}
+
+.agendar-topo__titulo {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.agendar-topo__sub {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Etapas ---------- */
+
+.agendar-passos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.agendar-passos li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  color: var(--text-subtle);
+  font-size: 0.75rem;
+}
+
+.agendar-passos__bola {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  font-weight: 700;
+  font-size: 0.8rem;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.agendar-passos li.is-atual {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.agendar-passos li.is-atual .agendar-passos__bola {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.agendar-passos li.is-feito {
+  color: var(--text-muted);
+}
+
+.agendar-passos li.is-feito .agendar-passos__bola {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+/* ---------- Caixas ---------- */
+
+.agendar-caixa {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  line-height: 1.5;
+  animation: agendar-entra 0.25s var(--ease);
+}
+
+.agendar-caixa--centro {
+  justify-items: center;
+  text-align: center;
+}
+
+.agendar-caixa__titulo {
+  margin: 0;
+  font-size: 1.05rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.agendar-caixa__titulo small {
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.agendar-caixa__titulo--meio {
+  margin-top: 8px;
+}
+
+.agendar-skeleton {
+  height: 64px;
+  border-radius: var(--radius-md);
+}
+
+.agendar-dica {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.agendar-vazio {
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.agendar-erro {
+  color: var(--danger);
+  margin: 0;
+}
+
+/* ---------- Opções (serviço, profissional, forma de pagamento) ---------- */
+
+.agendar-opcoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.agendar-opcoes > legend {
+  padding: 0;
+  margin-bottom: 10px;
+}
+
+.agendar-opcao {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease), transform 0.15s var(--ease);
+}
+
+.agendar-opcao small {
+  color: var(--text-muted);
+}
+
+.agendar-opcao:hover:not(:disabled) {
+  border-color: var(--primary-ring);
+}
+
+.agendar-opcao:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.agendar-opcao[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.agendar-opcao[aria-pressed='true'] small {
+  color: var(--primary);
+}
+
+.agendar-opcao:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Calendário ---------- */
+
+.agendar-cal {
+  display: grid;
+  gap: 10px;
+}
+
+.agendar-cal__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.agendar-cal__mes {
+  font-size: 1rem;
+}
+
+.agendar-cal__seta {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.agendar-cal__seta:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.agendar-cal__grade {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.agendar-cal__letra {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+}
+
+.agendar-cal__dia {
+  aspect-ratio: 1;
+  min-height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.agendar-cal__dia:hover:not(:disabled) {
+  border-color: var(--primary-ring);
+}
+
+.agendar-cal__dia.is-hoje {
+  border-color: var(--primary);
+}
+
+.agendar-cal__dia[aria-pressed='true'] {
+  background: var(--gradient-primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-primary);
+}
+
+.agendar-cal__dia:disabled {
+  background: transparent;
+  color: var(--text-subtle);
+  cursor: not-allowed;
+}
+
+.agendar-cal__dia.is-fechado {
+  text-decoration: line-through;
+}
+
+/* ---------- Horários ---------- */
+
+.agendar-horas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+
+.agendar-hora {
+  padding: 12px 6px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+}
+
+.agendar-hora:hover {
+  border-color: var(--primary-ring);
+}
+
+.agendar-hora[aria-selected='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.agendar-hora-skeleton {
+  height: 48px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Dados ---------- */
+
+.agendar-campos {
+  display: grid;
+  gap: 14px;
+}
+
+.agendar-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.agendar-check input {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  accent-color: var(--primary);
+}
+
+/* ---------- Resumo e pagamento ---------- */
+
+.agendar-resumo {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.agendar-resumo p {
+  margin: 0;
+}
+
+.agendar-resumo__quem {
+  font-weight: 700;
+}
+
+.agendar-resumo__linha {
+  display: grid;
+}
+
+.agendar-resumo__linha small {
+  color: var(--text-muted);
+}
+
+.agendar-resumo__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.agendar-resumo__total strong {
+  font-size: 1.15rem;
+  color: var(--primary);
+}
+
+.agendar-pagar {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1rem;
+}
+
+.agendar-cartao {
+  display: grid;
+  gap: 10px;
+}
+
+.agendar-cartao__skeleton {
+  height: 320px;
+  border-radius: var(--radius-md);
+}
+
+/* ---------- Pix ---------- */
+
+.agendar-pix__passos {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
+
+.agendar-pix__qr {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.agendar-pix__qr img {
+  max-width: 100%;
+  height: auto;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+}
+
+.agendar-pix__espera {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--info-soft);
+  color: var(--info);
+  font-size: 0.9rem;
+}
+
+.agendar-espera {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  animation: agendar-gira 0.9s linear infinite;
+}
+
+.agendar-caixa--centro .agendar-espera {
+  width: 36px;
+  height: 36px;
+  color: var(--primary);
+}
+
+/* ---------- Confirmado ---------- */
+
+.agendar-ok__topo {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.agendar-ok__icone {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 1.6rem;
+  font-weight: 700;
+  animation: agendar-pula 0.4s var(--ease);
+}
+
+.agendar-ok__titulo {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.agendar-ok__quando {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.agendar-ok__data {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  width: 64px;
+  padding: 8px 4px;
+  border-radius: var(--radius-md);
+  background: var(--gradient-primary);
+  color: var(--on-primary);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.agendar-ok__data strong {
+  font-size: 1.5rem;
+}
+
+.agendar-ok__data small {
+  font-size: 0.7rem;
+}
+
+.agendar-ok__dia {
+  display: block;
+}
+
+.agendar-ok__dia::first-letter {
+  text-transform: uppercase;
+}
+
+.agendar-ok__hora {
+  color: var(--text-muted);
+}
+
+.agendar-ok__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.agendar-ok__acoes .btn {
+  flex: 1 1 180px;
+}
+
+.agendar-lembrete {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+}
+
+.agendar-lembrete__titulo {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.agendar-lembrete__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.agendar-lembrete__botoes .btn {
+  flex: 1 1 140px;
+}
+
+/* ---------- Barra de baixo ---------- */
+
+.agendar-barra {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--glass-bg);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+}
+
+.agendar-barra__dentro {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.agendar-barra__total {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  line-height: 1.25;
+}
+
+.agendar-barra__total small {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes agendar-entra {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes agendar-gira {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes agendar-pula {
+  0% { transform: scale(0.6); }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agendar-caixa,
+  .agendar-ok__icone {
+    animation: none;
+  }
+
+  .agendar-espera {
+    animation-duration: 2.5s;
+  }
+}

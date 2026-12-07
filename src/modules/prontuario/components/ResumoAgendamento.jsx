@@ -30,10 +30,10 @@ export default function ResumoAgendamento({ agendamento, erro, onEditar, onCance
   const [salvando, setSalvando] = useState(false);
   const [falhou, setFalhou] = useState(false);
 
-  async function marcar(acao, valor) {
+  async function marcar(acao, valor, ...extras) {
     setSalvando(true);
     setFalhou(false);
-    const atualizado = await acao(agendamento, valor);
+    const atualizado = await acao(agendamento, valor, ...extras);
     setSalvando(false);
     if (!atualizado) setFalhou(true);
   }
@@ -146,6 +146,17 @@ export default function ResumoAgendamento({ agendamento, erro, onEditar, onCance
           {podePagarAgendamento && (
             <button type="button" className={`btn btn--sm ${agendamento.financeiro?.pagoEm ? 'btn--ghost' : 'btn--primary'}`} disabled={salvando} onClick={() => marcar(onMarcarPagamento, !agendamento.financeiro?.pagoEm)}>
               {salvando ? tr('Salvando...') : agendamento.financeiro?.pagoEm ? tr('Desfazer pagamento') : tr('Marcar como pago')}
+            </button>
+          )}
+          {podePagarAgendamento && !agendamento.financeiro?.pagoEm && (
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              disabled={salvando}
+              title={tr('O paciente pagou direto ao profissional: o valor será descontado do repasse dele.')}
+              onClick={() => marcar(onMarcarPagamento, true, undefined, true)}
+            >
+              {tr('Pago ao profissional')}
             </button>
           )}
           {onEditar && !cancelado && !faltou && (

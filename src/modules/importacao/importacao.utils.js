@@ -31,7 +31,6 @@ export const TIPOS = [
     campos: [
       { chave: 'nome', rotulo: tr('Nome'), obrigatorio: true, sinonimos: ['nome', 'servico', 'procedimento', 'descricao'] },
       { chave: 'preco', rotulo: tr('Preço'), sinonimos: ['preco', 'valor', 'valor unitario', 'preco unitario'] },
-      { chave: 'tipo', rotulo: tr('Tipo (consulta ou sessões)'), sinonimos: ['tipo', 'categoria'] },
     ],
   },
   {

@@ -124,10 +124,10 @@ export function useAgendas(filtros = {}) {
     }
   }
 
-  async function marcarPagamento(id, pago, parcela) {
+  async function marcarPagamento(id, pago, parcela, comProfissional) {
     limparAvisos();
     try {
-      const response = await marcarPagamentoAgenda(id, pago, parcela);
+      const response = await marcarPagamentoAgenda(id, pago, parcela, comProfissional);
       setSuccessMessage(response.message);
       await refreshAgendas();
       return response.data;

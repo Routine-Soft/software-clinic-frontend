@@ -27,18 +27,6 @@ const IconeConsulta = () => (
   </Icone>
 );
 
-const IconePacote = () => (
-  <Icone>
-    <path d="m7.5 4.27 9 5.15" />
-    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-    <path d="m3.3 7 8.7 5 8.7-5M12 22V12" />
-  </Icone>
-);
-
-function rotuloDias(qtdDias) {
-  return tr('sugestão: {n}', { n: qtdDias });
-}
-
 export default function ServicoADM({ className = '' }) {
   const { servicos, loading, error, successMessage, addServico, editServico, removeServico } = useServicos();
   const { convenios, refreshConvenios } = useConvenios();
@@ -82,7 +70,7 @@ export default function ServicoADM({ className = '' }) {
 
         <div className="crud-card__titulos">
           <h3 className="crud-card__titulo">{tr('Serviços')}</h3>
-          <p className="crud-card__subtitulo">{tr('Consultas e sessões oferecidas pela clínica')}</p>
+          <p className="crud-card__subtitulo">{tr('Consultas oferecidas pela clínica')}</p>
         </div>
 
         {!loading && (
@@ -120,23 +108,21 @@ export default function ServicoADM({ className = '' }) {
       ) : (
         <ul className="crud-lista">
           {servicos.map((servico, index) => {
-            const ehPacote = servico.tipo === 'pacote';
-            const temComissao = [servico, ...(servico.tabelaConvenios ?? [])].some((regra) => regra.comissao > 0);
+            const padrao = !!servico.modulo;
             return (
               <li
                 key={servico._id}
                 className={`crud-item crud-item--servico${servicoEditando?._id === servico._id ? ' crud-item--editando' : ''}`}
                 style={{ '--i': index }}
               >
-                <div className="crud-item__icone">{ehPacote ? <IconePacote /> : <IconeConsulta />}</div>
+                <div className="crud-item__icone"><IconeConsulta /></div>
 
                 <div className="crud-item__info">
                   <span className="crud-item__nome" title={servico.nome}>{servico.nome}</span>
                   <span className="crud-item__meta">
-                    <span className={`badge ${ehPacote ? 'badge--primary' : 'badge--info'}`}>{ehPacote ? tr('Sessões') : tr('Consulta')}</span>
-                    {ehPacote && servico.qtdDias ? <span>{rotuloDias(servico.qtdDias)}</span> : null}
-                    {ehPacote && temComissao ? <span>{tr('repasse por sessão')}</span> : null}
-                    {servico.modulo && <span className="badge badge--success">{ROTULO_MODULO[servico.modulo]}</span>}
+                    {padrao
+                      ? <span className="badge badge--success" title={ROTULO_MODULO[servico.modulo]}>{tr('Padrão do sistema')}</span>
+                      : <span className="badge badge--info">{tr('Consulta')}</span>}
                   </span>
                 </div>
 
@@ -163,9 +149,11 @@ export default function ServicoADM({ className = '' }) {
                     <button type="button" className="icon-btn" aria-label={`Editar ${servico.nome}`} title={tr('Editar')} onClick={() => handleEdit(servico)}>
                       <IconeLapis />
                     </button>
-                    <button type="button" className="icon-btn icon-btn--danger" aria-label={`Excluir ${servico.nome}`} title={tr('Excluir')} onClick={() => setConfirmandoId(servico._id)}>
-                      <IconeLixeira />
-                    </button>
+                    {!padrao && (
+                      <button type="button" className="icon-btn icon-btn--danger" aria-label={tr('Excluir {nome}', { nome: servico.nome })} title={tr('Excluir')} onClick={() => setConfirmandoId(servico._id)}>
+                        <IconeLixeira />
+                      </button>
+                    )}
                   </div>
                 )}
               </li>

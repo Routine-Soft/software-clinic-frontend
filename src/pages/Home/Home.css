@@ -2,106 +2,59 @@
   container-type: inline-size;
 }
 
-.home-hero__data {
-  margin: 0 0 4px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--primary);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-/* ---------- Indicadores (faixa compacta acima do calendário) ---------- */
-
-.home-kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.home-kpi {
-  --tom: var(--primary);
-  --tom-suave: var(--primary-soft);
+/* Painel do profissional: filtro de período e os três números dele, acima da agenda. */
+.home-mini {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
   align-items: center;
+  margin-bottom: 10px;
+}
+
+.home-mini__item {
+  --tom: var(--primary);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
   min-width: 0;
-  padding: 10px 14px;
-  color: inherit;
-  text-decoration: none;
-  border-radius: var(--radius-md);
-  animation: fadeInUp 0.45s var(--ease) calc(var(--i, 0) * 50ms + 60ms) backwards;
-  transition:
-    transform 0.25s var(--ease),
-    box-shadow 0.25s var(--ease),
-    border-color 0.25s var(--ease);
+  padding: 4px 10px;
+  line-height: 1.2;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--tom);
+  border-radius: var(--radius-sm);
 }
 
-.home-kpi[data-tom='success'] { --tom: var(--success); --tom-suave: var(--success-soft); }
-.home-kpi[data-tom='warning'] { --tom: var(--warning); --tom-suave: var(--warning-soft); }
-.home-kpi[data-tom='info'] { --tom: var(--info); --tom-suave: var(--info-soft); }
-.home-kpi[data-tom='danger'] { --tom: var(--danger); --tom-suave: var(--danger-soft); }
+.home-mini__item[data-tom='success'] { --tom: var(--success); }
+.home-mini__item[data-tom='danger'] { --tom: var(--danger); }
 
-a.home-kpi:hover {
-  border-color: color-mix(in srgb, var(--tom) 45%, transparent);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-.home-kpi__icone {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  color: var(--tom);
-  background: var(--tom-suave);
-  border-radius: 9px;
-}
-
-.home-kpi__icone svg {
-  width: 16px;
-  height: 16px;
-}
-
-.home-kpi__valor {
-  font-size: 1.2rem;
-  font-weight: 750;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.home-kpi__skeleton {
-  flex: none;
-  width: 22px;
-  height: 1.2rem;
-}
-
-/* Número em cima e rótulo embaixo, que quebra a linha se precisar (nunca corta). */
-.home-kpi__textos {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.home-kpi__rotulo {
-  overflow-wrap: break-word;
-  hyphens: auto;
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.25;
+.home-mini__item span {
+  font-size: 0.68rem;
   color: var(--text-muted);
 }
 
-@container (max-width: 520px) {
-  .home-kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
+.home-mini__item strong {
+  font-size: 0.9rem;
+}
 
-  .home-kpi {
-    padding: 8px 10px;
+.home-mini__skeleton {
+  width: 48px;
+  height: 12px;
+}
+
+/* O filtro de período vai para o fim da faixa, também pequeno. */
+.home-mini .home-mini__filtro {
+  margin-left: auto;
+  padding: 2px;
+}
+
+.home-mini__filtro .filtro-periodo__btn {
+  padding: 3px 9px;
+  font-size: 0.7rem;
+}
+
+@media (max-width: 640px) {
+  .home-mini__item {
+    flex: 1 1 30%;
   }
 }

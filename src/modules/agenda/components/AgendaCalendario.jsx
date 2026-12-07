@@ -6,7 +6,7 @@ import { filtrarPacientes } from '@/modules/paciente/paciente.utils';
 import ProntuarioModal from '@/modules/prontuario/components/ProntuarioModal';
 import { useAuthContext } from '@/hooks/useAuthContext';
 import { printAgendamento } from '@/modules/print/print.api';
-import { Icone, IconeMais, IconeBusca, IconeSetaEsq, IconeSetaDir } from '@/components/CrudCard/icones';
+import { Icone, IconeBusca, IconeSetaEsq, IconeSetaDir } from '@/components/CrudCard/icones';
 import {
   agendaAtiva,
   agruparPorDia,
@@ -24,9 +24,12 @@ import AgendaGradeTempo from './AgendaGradeTempo';
 import NovoAgendamentoModal from './NovoAgendamentoModal';
 import EditarAgendamentoModal from './EditarAgendamentoModal';
 import AgendaDeHoje from './AgendaDeHoje';
+import CopiarLinkAgendamento from './CopiarLinkAgendamento';
 import { useConfirmacoes } from '../confirmacoes.context';
 import '../agenda.css';
 import { tr } from '@/i18n';
+import { useHorariosClinica } from '@/modules/configuracao/configuracao.hooks';
+import { horarioDoDia } from '@/modules/configuracao/configuracao.utils';
 
 const VISOES = [
   ['dia', tr('Dia')],
@@ -39,13 +42,16 @@ function visaoInicial(soCancelados) {
   return window.matchMedia?.('(max-width: 640px)').matches ? 'dia' : 'mes';
 }
 
-// Calendário da Página inicial. `cabecalho` é o lado esquerdo do topo (saudação) e `resumo` os indicadores,
-// mostrados acima do calendário; `onMudou` avisa quando um agendamento foi criado ou alterado.
-export default function AgendaCalendario({ cabecalho, resumo, onMudou }) {
+// Calendário da Página inicial. `resumo` fica acima do calendário (os números do profissional);
+// `onMudou` avisa quando um agendamento foi criado ou alterado.
+export default function AgendaCalendario({ resumo, onMudou }) {
   const { user, hasRole } = useAuthContext();
   const { modo, pendentes, podeConfirmar, podeResolver, versaoJanela, recarregar, abrirJanela } = useConfirmacoes();
   const podeVerProntuario = hasRole('admin') || hasRole('profissional') || hasRole('super_admin');
   const { profissionais } = useProfissionais();
+  // Horário da clínica (Configurações): só marca o calendário depois de salvo pela primeira vez.
+  const horariosClinica = useHorariosClinica();
+  const horarioDe = horariosClinica?.configurado ? (iso) => horarioDoDia(horariosClinica, iso) : null;
   // ?status=cancelado (card "Agendamentos cancelados" ou botão "Só cancelados") mostra só os cancelados.
   const [parametros, setParametros] = useSearchParams();
   const soCancelados = parametros.get('status') === 'cancelado';
@@ -114,7 +120,6 @@ export default function AgendaCalendario({ cabecalho, resumo, onMudou }) {
   }, [agendas]);
 
   const totalNoPeriodo = agendasFiltradas.filter(agendaAtiva).length;
-  const canceladosNoPeriodo = agendasFiltradas.filter((a) => a.status === 'cancelado').length;
   const noPeriodo = visao === 'dia' ? tr('no dia') : visao === 'semana' ? tr('na semana') : tr('no mês');
 
   function alternarSoCancelados() {
@@ -178,8 +183,8 @@ export default function AgendaCalendario({ cabecalho, resumo, onMudou }) {
     return atualizada;
   }
 
-  async function handlePagamento(agenda, pago, parcela) {
-    const atualizada = await marcarPagamento(agenda._id, pago, parcela);
+  async function handlePagamento(agenda, pago, parcela, comProfissional) {
+    const atualizada = await marcarPagamento(agenda._id, pago, parcela, comProfissional);
     if (atualizada) {
       setAgendaDetalhes(atualizada);
       mudou();
@@ -205,25 +210,6 @@ export default function AgendaCalendario({ cabecalho, resumo, onMudou }) {
 
   return (
     <>
-      <header className="page-header agenda-topo">
-        {cabecalho}
-        <div className="page-header__acoes">
-          {!loading && (soCancelados ? (
-            <span className="badge badge--danger">
-              {canceladosNoPeriodo} {canceladosNoPeriodo === 1 ? tr('cancelado') : tr('cancelados')} {noPeriodo}
-            </span>
-          ) : (
-            <span className="badge badge--primary">
-              {totalNoPeriodo} {totalNoPeriodo === 1 ? tr('agendamento') : tr('agendamentos')} {noPeriodo}
-            </span>
-          ))}
-          <button type="button" className="btn btn--primary" onClick={() => novoAgendamento(paraISO(dataReferencia))}>
-            <IconeMais />
-            {tr('Novo agendamento')}
-          </button>
-        </div>
-      </header>
-
       {resumo}
 
       {podeResolver && pendentes.length > 0 && (
@@ -233,14 +219,6 @@ export default function AgendaCalendario({ cabecalho, resumo, onMudou }) {
           <small>{tr('Resolver')}</small>
         </button>
       )}
-
-      <p className="agenda-manual">
-        <span className="agenda-manual__icone" aria-hidden="true"><Icone><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></Icone></span>
-        <span>
-          <strong>{tr('Como agendar:')}</strong>{' '}
-          {tr('clique no botão "Novo agendamento" ou direto no dia do calendário (na visão de semana ou dia, no horário). Para ver ou mexer em uma consulta, clique nela.')}
-        </span>
-      </p>
 
       {(successMessage || (error && !algumModalAberto)) && (
         <div className="alerts">
@@ -288,6 +266,8 @@ export default function AgendaCalendario({ cabecalho, resumo, onMudou }) {
             <button type="button" className="agenda-filtros__toggle agenda-filtros__toggle--perigo" aria-pressed={soCancelados} onClick={alternarSoCancelados}>
               {tr('Só cancelados')}
             </button>
+
+            <CopiarLinkAgendamento habilitado={['admin', 'recepcao', 'super_admin'].includes(user?.role)} />
           </div>
 
           {legenda.length > 0 && (
@@ -312,6 +292,7 @@ export default function AgendaCalendario({ cabecalho, resumo, onMudou }) {
               onAbrir={setAgendaDetalhes}
               onNovoNoDia={novoAgendamento}
               onIrParaDia={irParaDia}
+              horarioDe={horarioDe}
             />
           ) : (
             <AgendaGradeTempo
@@ -324,6 +305,7 @@ export default function AgendaCalendario({ cabecalho, resumo, onMudou }) {
               onAbrir={setAgendaDetalhes}
               onNovoEm={novoAgendamento}
               onIrParaDia={irParaDia}
+              horarioDe={horarioDe}
             />
           )}
 

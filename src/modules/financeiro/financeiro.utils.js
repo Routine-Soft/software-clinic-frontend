@@ -112,7 +112,9 @@ export function textoDaForma(linha) {
 // Situação do lançamento: texto e cor do selo.
 export function situacaoDaLinha(linha) {
   switch (linha.situacao) {
-    case 'pago': return { texto: linha.tipo === 'entrada' ? tr('Recebido') : tr('Pago'), tom: 'success' };
+    case 'pago':
+      if (linha.comProfissional) return { texto: tr('Pago ao profissional'), tom: 'warning' };
+      return { texto: linha.tipo === 'entrada' ? tr('Recebido') : tr('Pago'), tom: 'success' };
     case 'a_receber': return { texto: tr('A receber'), tom: 'warning' };
     case 'a_pagar': return { texto: tr('A pagar'), tom: 'warning' };
     case 'vencida': return { texto: tr('Vencida'), tom: 'danger' };
@@ -125,6 +127,7 @@ export function situacaoDaLinha(linha) {
 
 export function descricaoDaLinha(linha) {
   if (linha.origem === 'atendimento') return linha.paciente ?? tr('Paciente removido');
+  if (linha.origem === 'repasse' && linha.devolucao) return tr('Acerto: {nome} devolveu o que recebeu dos pacientes', { nome: linha.profissional ?? tr('Profissional removido') });
   if (linha.origem === 'repasse') return tr('Repasse para {nome}', { nome: linha.profissional ?? tr('Profissional removido') });
   return linha.descricao;
 }

@@ -1,0 +1,589 @@
+/* Tela "Configurações": horário da semana e dias diferentes (calendário). Veio do Lolita Bronze. */
+
+.config-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.config-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.config-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px;
+}
+
+.config-cartao__topo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.config-cartao__titulo {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.config-cartao__subtitulo {
+  margin: 6px 0 0;
+  font-size: 1rem;
+}
+
+.config-ajuda {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.config-cartao__rodape {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.config-skeleton {
+  height: 48px;
+  border-radius: var(--radius-sm);
+}
+
+.config-vazio {
+  padding: 14px 16px;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+/* ---------- Horários ---------- */
+
+.config-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.config-horario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: opacity 0.15s ease;
+}
+
+.config-horario.is-fechado {
+  opacity: 0.75;
+}
+
+.config-horario__dia {
+  flex: 0 0 120px;
+  font-size: 0.92rem;
+}
+
+.config-horario__campos {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.config-horario__conta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.config-horario__conta.is-erro {
+  font-weight: 650;
+  color: var(--danger);
+}
+
+.config-horario__data {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.config-horario__data small {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.config-hora {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.config-hora .input {
+  width: auto;
+  min-height: 36px;
+  padding: 4px 10px;
+}
+
+/* chave liga/desliga */
+.config-chave {
+  position: relative;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 96px;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.config-chave input {
+  position: absolute;
+  opacity: 0;
+}
+
+.config-chave__trilho {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  background: var(--border-strong);
+  border-radius: 999px;
+  transition: background 0.15s ease;
+}
+
+.config-chave__trilho::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  content: '';
+  background: var(--surface);
+  border-radius: 50%;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease;
+}
+
+.config-chave input:checked + .config-chave__trilho {
+  background: var(--primary);
+}
+
+.config-chave input:checked + .config-chave__trilho::after {
+  transform: translateX(16px);
+}
+
+.config-chave input:focus-visible + .config-chave__trilho {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.config-remover {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-left: auto;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.config-remover__botao {
+  margin-left: auto;
+  color: var(--danger);
+}
+
+.config-remover__botao svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 640px) {
+  .config-cartao {
+    padding: 16px;
+  }
+
+  .config-horario__dia {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .config-horario,
+  .config-cal__dia,
+  .config-chave__trilho,
+  .config-chave__trilho::after {
+    transition: none;
+  }
+}
+
+/* ---------- Link de agendamento online e Mercado Pago ---------- */
+
+.config-cartao--largo {
+  grid-column: 1 / -1;
+}
+
+.config-link {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+}
+
+.config-link__endereco {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  color: var(--primary);
+}
+
+.config-link__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.config-escolhas {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.config-escolhas > legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.config-escolha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.config-escolha input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
+.config-escolha span {
+  flex: 1;
+  min-width: 0;
+}
+
+.config-escolha small {
+  color: var(--text-muted);
+}
+
+.config-escolha.is-apagado {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.config-duracao {
+  max-width: 260px;
+}
+
+.config-mp {
+  display: grid;
+  gap: 14px;
+}
+
+.config-mp__status {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.config-mp__status > span:last-child {
+  display: grid;
+}
+
+.config-mp__status small {
+  color: var(--text-muted);
+}
+
+.config-mp__ponto {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 4px var(--success-soft);
+}
+
+.config-mp__passos {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ---------- Calendário dos dias diferentes ---------- */
+
+.config-cal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.config-cal__topo {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.config-cal__mes {
+  font-size: 0.98rem;
+}
+
+.config-cal__seta {
+  min-width: 36px;
+  padding-inline: 8px;
+}
+
+.config-cal__grade {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.config-cal__letra {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.config-cal__dia {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 2px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.config-cal__dia:hover:not(:disabled, .is-escolhido) {
+  border-color: var(--primary-ring);
+}
+
+.config-cal__dia:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.config-cal__dia:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.config-cal__dia:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.config-cal__num {
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.config-cal__hora {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.6rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.config-cal__dia.is-hoje .config-cal__num {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* dia que a semana já deixa fechado */
+.config-cal__dia.is-folga {
+  color: var(--text-muted);
+  background: transparent;
+  border-style: dashed;
+}
+
+.config-cal__dia.is-diferente {
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-color: color-mix(in srgb, var(--warning) 40%, transparent);
+}
+
+.config-cal__dia.is-fechado {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+}
+
+.config-cal__dia.is-escolhido {
+  color: var(--on-primary);
+  background: var(--gradient-primary);
+  border-color: transparent;
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+
+.config-cal__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 0;
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  list-style: none;
+}
+
+.config-cal__legenda li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.config-cal__marca {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.config-cal__marca--diferente { background: var(--warning); }
+.config-cal__marca--fechado { background: var(--danger); }
+.config-cal__marca--escolhido { background: var(--primary); }
+
+.config-cal__painel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-ring);
+  border-radius: var(--radius-md);
+  animation: config-surgir 0.18s ease-out;
+}
+
+.config-cal__painel strong::first-letter {
+  text-transform: uppercase;
+}
+
+.config-cal__preencher {
+  align-self: flex-start;
+}
+
+.config-cal__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.config-cal__dica {
+  text-align: center;
+}
+
+.config-vazio--icone {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.config-periodo {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--warning);
+  border-radius: var(--radius-md);
+}
+
+.config-periodo.is-fechado {
+  border-left-color: var(--danger);
+}
+
+.config-periodo__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.config-periodo__texto small {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+@keyframes config-surgir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (max-width: 640px) {
+  .config-cal {
+    padding: 10px;
+  }
+
+  .config-cal__grade {
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .config-cal__painel {
+    animation: none;
+  }
+}
+
+.config-secao-link {
+  margin-top: 18px;
+}

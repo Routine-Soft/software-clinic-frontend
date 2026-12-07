@@ -12,5 +12,7 @@ import freemium from './freemium';
 import whatsapp from './whatsapp';
 import importacao from './importacao';
 import financeiro from './financeiro';
+import configuracao from './configuracao';
+import agendar from './agendar';
 
-export default { ...financeiro, ...importacao, ...geral, ...clinica, ...negocio, ...avaliacoes, ...extras, ...termos, ...acompanhamento, ...anamnese, ...jornada, ...freemium, ...whatsapp };
+export default { ...agendar, ...configuracao, ...financeiro, ...importacao, ...geral, ...clinica, ...negocio, ...avaliacoes, ...extras, ...termos, ...acompanhamento, ...anamnese, ...jornada, ...freemium, ...whatsapp };

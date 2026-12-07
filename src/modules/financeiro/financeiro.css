@@ -467,6 +467,10 @@
   white-space: nowrap;
 }
 
+.repasse-item__valor--deve {
+  color: var(--danger);
+}
+
 .repasse-item__acoes span {
   font-size: 0.85rem;
   font-weight: 650;
@@ -789,4 +793,26 @@
   .financeiro-divisao__parte {
     transition: none;
   }
+}
+
+/* ---------- Pagamentos por profissional ---------- */
+
+.prof-pag .repasse-item__info {
+  gap: 6px;
+}
+
+.prof-pag__selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.prof-pag__selos .badge {
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.prof-pag--alerta .repasse-item__avatar {
+  color: var(--warning);
+  background: var(--warning-soft);
 }

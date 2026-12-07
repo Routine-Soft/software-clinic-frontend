@@ -4,7 +4,8 @@ import { localeAtual, tr } from '@/i18n';
 
 const MAXIMO_POR_DIA = 3;
 
-export default function AgendaMes({ dataReferencia, dias, porDia, corDe, descrever = descreverAgendamento, hoje, onAbrir, onNovoNoDia, onIrParaDia }) {
+// `horarioDe(iso)`: horário da clínica no dia; os dias em que ela não atende ganham o selo "Fechado".
+export default function AgendaMes({ dataReferencia, dias, porDia, corDe, descrever = descreverAgendamento, hoje, onAbrir, onNovoNoDia, onIrParaDia, horarioDe = null }) {
   return (
     <div className="agenda-mes">
       <div className="agenda-mes__semana" aria-hidden="true">
@@ -20,11 +21,12 @@ export default function AgendaMes({ dataReferencia, dias, porDia, corDe, descrev
           const visiveis = agendas.slice(0, MAXIMO_POR_DIA);
           const restantes = agendas.length - visiveis.length;
           const foraDoMes = dia.getMonth() !== dataReferencia.getMonth();
+          const fechado = horarioDe?.(iso)?.aberto === false;
 
           return (
             <div
               key={iso}
-              className={`agenda-celula${foraDoMes ? ' is-fora' : ''}${iso === hoje ? ' is-hoje' : ''}`}
+              className={`agenda-celula${foraDoMes ? ' is-fora' : ''}${iso === hoje ? ' is-hoje' : ''}${fechado ? ' is-fechada' : ''}`}
               onClick={() => onNovoNoDia(iso)}
             >
               <button
@@ -35,6 +37,7 @@ export default function AgendaMes({ dataReferencia, dias, porDia, corDe, descrev
               >
                 {dia.getDate()}
               </button>
+              {fechado && <span className="agenda-fechado-selo">{tr('Fechado')}</span>}
 
               <ul className="agenda-celula__lista">
                 {visiveis.map((agenda) => {

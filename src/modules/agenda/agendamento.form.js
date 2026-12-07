@@ -37,7 +37,7 @@ export function formularioNovo(slot) {
     especialidadeId: '',
     servicoId: '',
     convenioId: '',
-    financeiro: { valor: '', vencimento: paraISO(new Date()), parcelamento: 1, formasPagamento: [], gratuito: false, modoPagamento: 'avista' },
+    financeiro: { valor: '', vencimento: paraISO(new Date()), parcelamento: 1, formasPagamento: [], gratuito: false },
   };
 }
 
@@ -81,7 +81,6 @@ export function montarPayload(form, paciente, peloPlano = false) {
       valor: gratuito ? 0 : Number(form.financeiro.valor),
       vencimento: peloPlano ? form.data : form.financeiro.vencimento,
       parcelamento: gratuito || peloPlano ? 1 : Number(form.financeiro.parcelamento) || 1,
-      modoPagamento: form.financeiro.modoPagamento,
       formasPagamento: gratuito || peloPlano ? [] : form.financeiro.formasPagamento.map((f) => ({ tipo: f.tipo, valor: Number(f.valor) })),
     },
   };
@@ -94,13 +93,6 @@ export function comPrecoDaTabela(form, servicos) {
   if (!servico) return form;
   const valor = regraDoServico(servico, form.convenioId).preco;
   return { ...form, financeiro: { ...form.financeiro, valor, formasPagamento: redistribuir(form.financeiro.formasPagamento, valor) } };
-}
-
-// Total da série: preço de uma sessão (serviço + convênio) vezes a quantidade.
-export function comTotalDasSessoes(form, servicos, sessoes) {
-  const comPreco = comPrecoDaTabela(form, servicos);
-  const valor = Math.round(Number(comPreco.financeiro.valor) * sessoes * 100) / 100;
-  return { ...comPreco, financeiro: { ...comPreco.financeiro, valor, formasPagamento: redistribuir(comPreco.financeiro.formasPagamento, valor) } };
 }
 
 // Divide o total igualmente entre `quantas` formas, em centavos; o que sobra do arredondamento fica na última.

@@ -9,6 +9,7 @@ import { CAMPOS_PERFIL_CLINICO, perfilClinicoDoPaciente, atendimentoEmAndamento,
 import AtendimentoAtivo from './AtendimentoAtivo';
 import HistoricoJornada from './HistoricoJornada';
 import ResumoAgendamento from './ResumoAgendamento';
+import AvisoPagamentoPendente from '@/modules/agenda/components/AvisoPagamentoPendente';
 import AcessoAtendimento, { EscolhaEspecialidades } from './AcessoAtendimento';
 import { contatoDoPaciente, rotuloDoResponsavel, textoIdadeCompleta } from '@/modules/paciente/paciente.utils';
 import '../prontuario.css';
@@ -37,6 +38,7 @@ export default function ProntuarioPaciente({ paciente, profissional, agendamento
   const anamneses = useAnamnesesDoPaciente(paciente._id);
 
   const [aba, setAba] = useState('anamnese');
+  const [finalizou, setFinalizou] = useState(false);
   // compartilhadoCom começa vazio: só o autor lê até ele marcar outras especialidades.
   const [novoAtendimento, setNovoAtendimento] = useState(() => ({
     compartilhadoCom: [],
@@ -87,6 +89,7 @@ export default function ProntuarioPaciente({ paciente, profissional, agendamento
   async function handleFinalizar(id, payload) {
     const finalizado = await finalizarProntuario(id, payload);
     if (!finalizado) return;
+    setFinalizou(true);
     // Finalizar já conta a consulta como realizada (e gera o repasse): a agenda mostra isso na hora.
     if (agendamento) onAtendimentoFinalizado?.(agendamento);
   }
@@ -228,6 +231,9 @@ export default function ProntuarioPaciente({ paciente, profissional, agendamento
             erro={erroAgendamento}
           />
         )}
+
+        {/* Quem não registra pagamento (o profissional) é lembrado de mandar o paciente à recepção. */}
+        {agendamento && !onMarcarPagamento && <AvisoPagamentoPendente agenda={agendamento} finalizado={finalizou} />}
 
         {perfilSalvo?.alergias && (
           <div className="pront-alergia" role="note">

@@ -175,9 +175,15 @@ export function etiquetasDePagamento(agenda) {
   const situacao = situacaoPagamento(agenda);
   const etiquetas = peloPlano ? [{ situacao: 'plano', rotulo: tr('Plano: {nome}', { nome: agenda.convenioId.nome }) }] : [];
   if (situacao && situacao !== 'plano') {
-    etiquetas.push({ situacao, rotulo: (peloPlano ? ROTULO_COPARTICIPACAO : ROTULO_PAGAMENTO)[situacao] });
+    const comProfissional = situacao === 'pago' && agenda.financeiro?.comProfissional;
+    etiquetas.push({ situacao, rotulo: comProfissional ? tr('Pago ao profissional') : (peloPlano ? ROTULO_COPARTICIPACAO : ROTULO_PAGAMENTO)[situacao] });
   }
   return etiquetas;
+}
+
+// O paciente ainda deve este atendimento à clínica (a recepção não registrou o pagamento).
+export function faltaPagarNaRecepcao(agenda) {
+  return ['pendente', 'atrasado'].includes(situacaoPagamento(agenda));
 }
 
 // O controle de pagamento começou neste dia: antes dele ninguém marcava "pago", e tudo apareceria como atrasado.

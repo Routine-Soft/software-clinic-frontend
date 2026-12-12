@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAvaliacoesNr01 } from '../avaliacao-nr01.hooks';
 import { useEmpresas } from '@/modules/empresa/empresa.hooks';
 import { usePacientes } from '@/modules/paciente/paciente.hooks';
@@ -58,7 +59,10 @@ export default function AvaliacaoNr01ADM() {
   const { profissionais, loading: carregandoProfissionais } = useProfissionais();
   const { servicos } = useServicos();
 
-  const [criandoAvaliacao, setCriandoAvaliacao] = useState(false);
+  // Vindo do atendimento (serviço NR-01 agendado): já abre a nova avaliação preenchida.
+  const novaDoAtendimento = useLocation().state?.nova ?? null;
+  const [criandoAvaliacao, setCriandoAvaliacao] = useState(!!novaDoAtendimento);
+  const [preenchidoAtendimento, setPreenchidoAtendimento] = useState(novaDoAtendimento);
   const [criandoEmpresa, setCriandoEmpresa] = useState(false);
   // Qual das duas fontes gerou o aviso de sucesso mais recente (evita mostrar dois avisos empilhados).
   const [origemAviso, setOrigemAviso] = useState('avaliacao');
@@ -337,6 +341,7 @@ export default function AvaliacaoNr01ADM() {
 
       {criandoAvaliacao && (
         <NovaAvaliacaoNr01Modal
+          inicial={preenchidoAtendimento}
           empresas={empresas}
           pacientes={pacientes}
           profissionais={profissionais}
@@ -346,7 +351,7 @@ export default function AvaliacaoNr01ADM() {
           hoje={hojeISO()}
           erro={error}
           onSave={handleSalvarCriacao}
-          onClose={() => setCriandoAvaliacao(false)}
+          onClose={() => { setCriandoAvaliacao(false); setPreenchidoAtendimento(null); }}
         />
       )}
     </div>

@@ -2,7 +2,7 @@
   container-type: inline-size;
 }
 
-/* Painel do profissional: filtro de período e os três números dele, acima da agenda. */
+/* Painel do profissional (como app de motorista): ganhos do período em destaque e o saldo, acima da agenda. */
 .home-mini {
   display: flex;
   flex-wrap: wrap;
@@ -27,6 +27,31 @@
 
 .home-mini__item[data-tom='success'] { --tom: var(--success); }
 .home-mini__item[data-tom='danger'] { --tom: var(--danger); }
+.home-mini__item[data-tom='neutro'] { --tom: var(--border); }
+
+/* Ganhos: o número principal, num cartão pequeno com degradê da cor do tema. Abre Meus repasses. */
+.home-mini__ganhos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 5px 12px;
+  line-height: 1.2;
+  border-radius: var(--radius-sm);
+  color: var(--on-primary);
+  text-decoration: none;
+  background: var(--gradient-primary);
+  box-shadow: 0 4px 12px -6px var(--primary);
+  transition: transform 0.15s ease;
+}
+.home-mini__ganhos:hover { transform: translateY(-1px); }
+.home-mini__ganhos span,
+.home-mini__ganhos small { font-size: 0.68rem; opacity: 0.88; }
+.home-mini__ganhos strong { font-size: 1rem; }
+.home-mini__ganhos .home-mini__skeleton { opacity: 0.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-mini__ganhos { transition: none; }
+}
 
 .home-mini__item span {
   font-size: 0.68rem;
@@ -54,7 +79,8 @@
 }
 
 @media (max-width: 640px) {
+  .home-mini__ganhos { flex: 1 1 100%; }
   .home-mini__item {
-    flex: 1 1 30%;
+    flex: 1 1 40%;
   }
 }

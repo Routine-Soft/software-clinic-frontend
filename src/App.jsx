@@ -31,9 +31,9 @@ import AssinaturaStatus from './modules/assinatura/components/AssinaturaStatus';
 import AssinaturaRetorno from './modules/assinatura/components/AssinaturaRetorno';
 import AssinaturasPlanos from './modules/assinatura/components/AssinaturasPlanos';
 import PacienteCard from './modules/paciente/components/PacienteCard';
-import DashboardAdmin from './pages/DashboardAdmin/DashboardAdmin';
 import FinanceiroADM from './modules/financeiro/components/FinanceiroADM';
 import Configuracao from './modules/configuracao/components/Configuracao';
+import ConfiguracoesInicio from './modules/configuracao/components/ConfiguracoesInicio';
 import MinhasComissoes from './modules/comissao/components/MinhasComissoes';
 
 
@@ -101,16 +101,8 @@ function App() {
             }
           />
 
-          <Route
-            path="/dashboard-admin"
-            element={
-              <ProtectedRoute requiredRoles={['super_admin', 'admin', 'recepcao']}>
-                <MainLayout>
-                  <DashboardAdmin />
-                </MainLayout>
-              </ProtectedRoute>
-            }
-          />
+          {/* O antigo Painel Admin virou a tela Configurações (ícones). */}
+          <Route path="/dashboard-admin" element={<Navigate to="/configuracoes" replace />} />
 
           <Route
             path="/home"
@@ -230,7 +222,7 @@ function App() {
           <Route
             path="/profissionais"
             element={
-              <ProtectedRoute requiredRoles={['admin', 'super_admin']}>
+              <ProtectedRoute requiredRoles={['admin', 'recepcao', 'super_admin']}>
                 <MainLayout>
                   <div className="page page--narrow">
                     <ProfissionalADM />
@@ -243,7 +235,7 @@ function App() {
           <Route
             path="/salas"
             element={
-              <ProtectedRoute requiredRoles={['admin', 'super_admin']}>
+              <ProtectedRoute requiredRoles={['admin', 'recepcao', 'super_admin']}>
                 <MainLayout>
                   <div className="page page--narrow">
                     <SalaADM />
@@ -256,7 +248,7 @@ function App() {
           <Route
             path="/especialidades"
             element={
-              <ProtectedRoute requiredRoles={['admin', 'super_admin']}>
+              <ProtectedRoute requiredRoles={['admin', 'recepcao', 'super_admin']}>
                 <MainLayout>
                   <div className="page page--narrow">
                     <EspecialidadeADM />
@@ -269,7 +261,7 @@ function App() {
           <Route
             path="/convenios"
             element={
-              <ProtectedRoute requiredRoles={['admin', 'super_admin']}>
+              <ProtectedRoute requiredRoles={['admin', 'recepcao', 'super_admin']}>
                 <MainLayout>
                   <div className="page page--narrow">
                     <ConvenioADM />
@@ -282,7 +274,7 @@ function App() {
           <Route
             path="/empresas"
             element={
-              <ProtectedRoute requiredRoles={['admin', 'super_admin']}>
+              <ProtectedRoute requiredRoles={['admin', 'recepcao', 'super_admin']}>
                 <MainLayout>
                   <div className="page page--narrow">
                     <EmpresaADM />
@@ -328,7 +320,7 @@ function App() {
           <Route
             path="/servicos"
             element={
-              <ProtectedRoute requiredRoles={['admin', 'super_admin']}>
+              <ProtectedRoute requiredRoles={['admin', 'recepcao', 'super_admin']}>
                 <MainLayout>
                   <div className="page page--narrow">
                     <ServicoADM />
@@ -414,6 +406,17 @@ function App() {
 
           <Route
             path="/configuracoes"
+            element={
+              <ProtectedRoute requiredRoles={['admin', 'profissional', 'recepcao', 'super_admin']}>
+                <MainLayout>
+                  <ConfiguracoesInicio />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/configuracoes/horarios"
             element={
               <ProtectedRoute requiredRoles={['admin', 'recepcao', 'super_admin']}>
                 <MainLayout>

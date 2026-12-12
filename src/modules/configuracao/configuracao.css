@@ -587,3 +587,111 @@
 .config-secao-link {
   margin-top: 18px;
 }
+
+/* ===== Tela Configurações: ícones como aplicativos de celular ===== */
+.config-inicio { display: flex; flex-direction: column; gap: 24px; }
+
+.config-inicio__busca {
+  display: flex; align-items: center; gap: 10px; max-width: 460px;
+  padding: 12px 16px; border-radius: var(--radius-md);
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.config-inicio__busca svg { width: 18px; height: 18px; flex-shrink: 0; }
+.config-inicio__busca input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: none;
+  font: inherit; color: var(--text);
+}
+.config-inicio__busca:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
+
+.config-apps {
+  list-style: none; margin: 0; padding: 6px 0 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 30px 12px;
+}
+.config-apps li { animation: config-app-entra 0.32s ease both; animation-delay: calc(var(--i) * 22ms); }
+
+.config-app {
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+  padding: 6px 2px; border-radius: var(--radius-md);
+  color: var(--text); text-decoration: none; text-align: center;
+  width: 100%; border: 0; background: none; font: inherit; cursor: pointer;
+}
+.config-app:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.config-app__icone {
+  width: 64px; height: 64px; border-radius: 18px;
+  display: grid; place-items: center; color: #fff;
+  background: linear-gradient(145deg, var(--app-c1), var(--app-c2));
+  box-shadow: 0 6px 16px -6px var(--app-c2), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.config-app__icone > svg { width: 28px; height: 28px; }
+.config-app:hover .config-app__icone { transform: translateY(-3px) scale(1.04); box-shadow: 0 12px 22px -8px var(--app-c2), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.config-app:active .config-app__icone { transform: scale(0.96); }
+.config-app__nome { font-size: 13px; line-height: 1.3; }
+.config-app .selo-pago { margin-top: -4px; }
+
+/* Sem permissão: ícone apagado, não abre, e diz quem pode abrir */
+.config-app.is-restrito { cursor: not-allowed; }
+.config-app.is-restrito .config-app__icone { filter: grayscale(1); opacity: 0.4; box-shadow: none; }
+.config-app.is-restrito:hover .config-app__icone { transform: none; box-shadow: none; }
+.config-app.is-restrito .config-app__nome { color: var(--text-muted); }
+.config-app__restrito {
+  display: inline-flex; align-items: center; gap: 3px; margin-top: -5px;
+  font-size: 10.5px; line-height: 1.25; color: var(--text-muted);
+}
+.config-app__restrito svg { width: 11px; height: 11px; flex-shrink: 0; }
+
+/* Cores dos ícones (como os aplicativos do celular: cada um com a sua) */
+.config-app__icone--verde-agua { --app-c1: #2dd4bf; --app-c2: #0f766e; }
+.config-app__icone--azul { --app-c1: #60a5fa; --app-c2: #2563eb; }
+.config-app__icone--amarelo { --app-c1: #fbbf24; --app-c2: #d97706; }
+.config-app__icone--verde { --app-c1: #4ade80; --app-c2: #16a34a; }
+.config-app__icone--roxo { --app-c1: #a78bfa; --app-c2: #7c3aed; }
+.config-app__icone--laranja { --app-c1: #fb923c; --app-c2: #ea580c; }
+.config-app__icone--cinza { --app-c1: #94a3b8; --app-c2: #475569; }
+.config-app__icone--rosa { --app-c1: #f472b6; --app-c2: #db2777; }
+.config-app__icone--anil { --app-c1: #818cf8; --app-c2: #4f46e5; }
+.config-app__icone--celeste { --app-c1: #38bdf8; --app-c2: #0284c7; }
+.config-app__icone--vermelho { --app-c1: #f87171; --app-c2: #dc2626; }
+.config-app__icone--violeta { --app-c1: #c084fc; --app-c2: #9333ea; }
+.config-app__icone--grafite { --app-c1: #64748b; --app-c2: #334155; }
+.config-app__icone--magenta { --app-c1: #e879f9; --app-c2: #c026d3; }
+.config-app__icone--coral { --app-c1: #fb7185; --app-c2: #e11d48; }
+
+.config-inicio__vazio {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 40px 16px; color: var(--text-muted); text-align: center;
+}
+.config-inicio__vazio > svg { width: 32px; height: 32px; }
+
+/* Janela grande com a tela do ícone (o X do modal volta para os ícones) */
+.modal.config-janela {
+  width: min(100%, 1180px);
+  height: calc(100svh - 32px);
+  display: flex; flex-direction: column;
+  padding: 20px 22px;
+  overflow: hidden;
+}
+.modal.config-janela .modal__header { margin-bottom: 8px; flex-shrink: 0; }
+.config-janela__conteudo { flex: 1; min-height: 0; overflow-y: auto; }
+/* A tela já tem o título no cabeçalho da janela: some o título repetido e a margem de página. */
+.config-janela__conteudo .page { width: 100%; padding: 0; margin: 0; max-width: none; }
+.config-janela__conteudo .page-title { display: none; }
+
+@keyframes config-app-entra { from { opacity: 0; transform: translateY(6px) scale(0.96); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .config-apps li { animation: none; }
+  .config-app__icone { transition: none; }
+}
+
+@media (max-width: 640px) {
+  .modal-overlay:has(.config-janela) { padding: 0; }
+  .modal.config-janela { height: 100svh; max-height: 100svh; border-radius: 0; padding: 16px; }
+  .config-inicio { gap: 20px; }
+  .config-apps { grid-template-columns: repeat(4, 1fr); gap: 20px 4px; }
+  .config-app__icone { width: 56px; height: 56px; border-radius: 16px; }
+  .config-app__icone > svg { width: 24px; height: 24px; }
+  .config-app__nome { font-size: 11.5px; }
+}

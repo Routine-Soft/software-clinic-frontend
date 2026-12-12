@@ -5,7 +5,8 @@ import ModalForm from '@/components/Modal/ModalForm';
 import AvisoPreRequisito from '@/components/AvisoPreRequisito/AvisoPreRequisito';
 import { tr } from '@/i18n';
 
-export default function NovaAvaliacaoNr01Modal({ empresas, pacientes, profissionais, servicos = [], carregando = false, perguntasPadrao, hoje, erro, onSave, onClose }) {
+// inicial: campos já preenchidos (vindo do atendimento: empresa, paciente, serviço e profissional).
+export default function NovaAvaliacaoNr01Modal({ inicial = null, empresas, pacientes, profissionais, servicos = [], carregando = false, perguntasPadrao, hoje, erro, onSave, onClose }) {
   const faltando = carregando ? [] : [
     empresas.length === 0 && tr('uma empresa'),
     profissionais.length === 0 && tr('um profissional'),
@@ -20,6 +21,7 @@ export default function NovaAvaliacaoNr01Modal({ empresas, pacientes, profission
     respostas: perguntasPadrao,
     classificacaoRisco: '',
     recomendacoes: '',
+    ...inicial,
   });
 
   function handleChangeCriar(field, value) {

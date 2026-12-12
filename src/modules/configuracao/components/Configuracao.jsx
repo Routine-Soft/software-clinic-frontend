@@ -14,7 +14,7 @@ export default function Configuracao() {
     <div className="page">
       <header className="page-header">
         <div>
-          <h2 className="page-title">{tr('Configurações')}</h2>
+          <h2 className="page-title">{tr('Horários e agendamento')}</h2>
           <p className="page-subtitle">{tr('Horário de atendimento, dias diferentes e agendamento online')}</p>
         </div>
       </header>

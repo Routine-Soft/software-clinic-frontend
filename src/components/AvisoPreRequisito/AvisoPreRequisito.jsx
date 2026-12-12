@@ -17,7 +17,7 @@ export default function AvisoPreRequisito({ acao, faltando, onde }) {
     <div className="alert alert--warning" role="alert">
       <strong>{tr('Antes de {acao}, cadastre {p0}.', { acao, p0: juntar(faltando) })}</strong>{' '}
       {onde ?? (hasRole('admin') || hasRole('recepcao')
-        ? <>{tr('Isso é feito no')} <Link to="/dashboard-admin">{tr('Painel Admin')}</Link>.</>
+        ? <>{tr('Isso é feito em')} <Link to="/configuracoes">{tr('Configurações')}</Link>.</>
         : tr('Peça ao administrador da clínica para fazer esse cadastro.'))}
     </div>
   );

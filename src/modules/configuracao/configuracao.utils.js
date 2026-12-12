@@ -131,3 +131,46 @@ export const DURACOES_LINK = [15, 20, 30, 40, 45, 50, 60, 90, 120];
 export function formatarPreco(valor) {
   return Number(valor ?? 0).toLocaleString(localeAtual(), { style: 'currency', currency: 'BRL' });
 }
+
+// Ícones da tela Configurações, como aplicativos de celular, todos juntos numa grade só.
+// roles: quem pode abrir (iguais às rotas do App.jsx); os outros veem o ícone apagado, com "Acesso restrito".
+// O super admin abre tudo. recurso: depende do plano (mostra cadeado e abre a janela de assinar).
+// soBrasil: só clínica do Brasil. avaliacao: só nas áreas que usam (clinicaVeAvaliacoes). cor: par de cores do degradê do ícone (classes em configuracao.css).
+const GESTAO = ['admin', 'recepcao'];
+const EQUIPE = ['admin', 'profissional', 'recepcao'];
+
+export const APPS_CONFIGURACAO = [
+  { nome: tr('Profissionais'), path: '/profissionais', icone: 'profissionais', cor: 'verde-agua', roles: GESTAO },
+  { nome: tr('Pacientes'), path: '/pacientes', icone: 'pacientes', cor: 'azul', roles: EQUIPE },
+  { nome: tr('Especialidades'), path: '/especialidades', icone: 'especialidades', cor: 'amarelo', roles: GESTAO },
+  { nome: tr('Convênios'), path: '/convenios', icone: 'convenios', cor: 'verde', roles: GESTAO },
+  { nome: tr('Serviços'), path: '/servicos', icone: 'servicos', cor: 'roxo', roles: GESTAO },
+  { nome: tr('Salas'), path: '/salas', icone: 'salas', cor: 'laranja', roles: GESTAO },
+  { nome: tr('Empresas'), path: '/empresas', icone: 'empresas', cor: 'cinza', roles: GESTAO },
+  { nome: tr('Anamneses'), path: '/anamneses', icone: 'anamnese', cor: 'rosa', roles: EQUIPE, recurso: 'anamnese' },
+  { nome: tr('Termo TCLE'), path: '/termos-consentimento', icone: 'termo', cor: 'anil', roles: EQUIPE, recurso: 'termo' },
+  { nome: tr('Avaliações NR-01'), path: '/avaliacoes-nr01', icone: 'nr01', cor: 'laranja', roles: ['admin', 'profissional'], soBrasil: true, avaliacao: true, recurso: 'avaliacoes' },
+  { nome: tr('Avaliação neuropsicológica'), path: '/avaliacoes-neuropsicologicas', icone: 'neuro', cor: 'violeta', roles: ['admin', 'profissional'], avaliacao: true, recurso: 'avaliacoes' },
+  { nome: tr('Usuários'), path: '/usuarios', icone: 'usuarios', cor: 'celeste', roles: GESTAO, recurso: 'equipe' },
+  { nome: tr('Horários e agendamento'), path: '/configuracoes/horarios', icone: 'espera', cor: 'verde-agua', roles: GESTAO },
+  { nome: tr('Reuniões'), path: '/reunioes', icone: 'reunioes', cor: 'vermelho', roles: GESTAO, recurso: 'reunioes' },
+  { nome: tr('WhatsApp'), path: '/whatsapp', icone: 'whatsapp', cor: 'verde', roles: GESTAO, recurso: 'whatsapp' },
+  { nome: tr('Financeiro'), path: '/financeiro', icone: 'receita', cor: 'verde-agua', roles: ['admin'] },
+  { nome: tr('Meus repasses'), path: '/meus-repasses', icone: 'receita', cor: 'verde', roles: ['profissional'], recurso: 'repasse' },
+  { nome: tr('Importar dados'), path: '/importar', icone: 'importar', cor: 'violeta', roles: EQUIPE },
+  { nome: tr('Minha conta'), path: '/minha-conta', icone: 'usuarios', cor: 'grafite', roles: EQUIPE },
+  { nome: tr('Assinatura'), path: '/assinaturas', icone: 'assinatura', cor: 'magenta', roles: GESTAO },
+  { nome: tr('Indique e ganhe'), path: '/indique', icone: 'indicacao', cor: 'coral', roles: ['admin'], soBrasil: true },
+];
+
+// "Só administrador e recepção": quem pode abrir um ícone restrito.
+export function textoRestrito(roles, rotulos) {
+  const nomes = roles.map((role) => rotulos[role] ?? role);
+  const lista = nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}` : nomes[0];
+  return tr('Só {lista}', { lista: lista.toLowerCase() });
+}
+
+// Compara sem acento e sem maiúscula, para a busca achar "convenio" em "Convênios".
+export function normalizarBusca(texto) {
+  return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+}

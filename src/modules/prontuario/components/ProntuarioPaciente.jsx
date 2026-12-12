@@ -9,6 +9,7 @@ import { CAMPOS_PERFIL_CLINICO, perfilClinicoDoPaciente, atendimentoEmAndamento,
 import AtendimentoAtivo from './AtendimentoAtivo';
 import HistoricoJornada from './HistoricoJornada';
 import ResumoAgendamento from './ResumoAgendamento';
+import AvaliacaoDoAtendimento from './AvaliacaoDoAtendimento';
 import AvisoPagamentoPendente from '@/modules/agenda/components/AvisoPagamentoPendente';
 import AcessoAtendimento, { EscolhaEspecialidades } from './AcessoAtendimento';
 import { contatoDoPaciente, rotuloDoResponsavel, textoIdadeCompleta } from '@/modules/paciente/paciente.utils';
@@ -231,6 +232,8 @@ export default function ProntuarioPaciente({ paciente, profissional, agendamento
             erro={erroAgendamento}
           />
         )}
+
+        <AvaliacaoDoAtendimento agendamento={agendamento} paciente={paciente} profissional={profissional} />
 
         {/* Quem não registra pagamento (o profissional) é lembrado de mandar o paciente à recepção. */}
         {agendamento && !onMarcarPagamento && <AvisoPagamentoPendente agenda={agendamento} finalizado={finalizou} />}

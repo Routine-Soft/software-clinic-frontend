@@ -14,8 +14,14 @@ import { IconeSetaEsq } from '@/components/CrudCard/icones';
 import { localeAtual, tr } from '@/i18n';
 import { useHorariosClinica } from '@/modules/configuracao/configuracao.hooks';
 import { avisoDeHorario } from '@/modules/configuracao/configuracao.utils';
+import { ehPacote } from '@/modules/servico/servico.utils';
+import { usePacotesDoPaciente } from '@/modules/pacote/pacote.hooks';
+import { pacoteDisponivel } from '@/modules/pacote/pacote.utils';
+import { venderPacote } from '@/modules/pacote/pacote.api';
+import PacoteNoAgendamento from '@/modules/pacote/components/PacoteNoAgendamento';
 
 // Duas etapas, para a forma de pagamento não ser esquecida: "Agendar" leva à etapa de pagamento, que confirma.
+// Com pacote (usar um já pago, ou vender um agora) é uma etapa só: o pagamento é o do pacote.
 export default function NovoAgendamentoModal({ slotInicial, erro, onSave, onClose }) {
   const dados = useDadosAgendamento();
   const [etapa, setEtapa] = useState('dados');
@@ -25,6 +31,23 @@ export default function NovoAgendamentoModal({ slotInicial, erro, onSave, onClos
   const [diasSemana, setDiasSemana] = useState([]);
   const [repetirAte, setRepetirAte] = useState('');
   const horariosClinica = useHorariosClinica();
+  const { pacotes } = usePacotesDoPaciente(paciente?._id);
+  const disponiveis = pacotes.filter(pacoteDisponivel);
+  const [pacoteEscolhido, setPacoteEscolhido] = useState(null);
+  const [formaPacote, setFormaPacote] = useState('pix');
+  const [quantidade, setQuantidade] = useState('1');
+  // Pacote já vendido nesta janela: se o agendamento falhar, tentar de novo não vende outro.
+  const [pacoteVendido, setPacoteVendido] = useState(null);
+  const [erroVenda, setErroVenda] = useState(null);
+
+  // Ao escolher o paciente, já sugere usar o pacote dele (o primeiro com sessões), se tiver.
+  const pacoteId = pacoteEscolhido ?? (disponiveis[0]?._id ?? '');
+  const pacoteEmUso = disponiveis.find((p) => p._id === pacoteId) ?? null;
+  const servico = dados.servicos.find((s) => s._id === (pacoteEmUso ? String(pacoteEmUso.servicoId) : form.servicoId));
+  const vendendo = !pacoteEmUso && ehPacote(servico);
+  const comPacote = !!pacoteEmUso || vendendo;
+  const maximo = pacoteEmUso ? pacoteEmUso.uso.restantes : (servico?.atendimentos ?? 1);
+  const quantas = Math.max(1, Math.min(Number(quantidade) || 1, maximo));
   // Só avisa: pode ser um encaixe combinado fora do horário.
   const foraDoHorario = avisoDeHorario(horariosClinica, form.data, form.horaInicio, form.horaFim);
 
@@ -32,6 +55,8 @@ export default function NovoAgendamentoModal({ slotInicial, erro, onSave, onClos
   // Paciente acompanhado por um só profissional já traz esse profissional, se ainda não foi escolhido outro.
   function escolherPaciente(novo) {
     setPaciente(novo);
+    setPacoteEscolhido(null);
+    setPacoteVendido(null);
     const queAcompanham = idsQueAcompanham(novo).filter((pid) => dados.profissionais.some((p) => p._id === pid));
     if (queAcompanham.length === 1) {
       setForm((atual) => (atual.profissionalId ? atual : { ...atual, profissionalId: queAcompanham[0], especialidadeId: '' }));
@@ -54,7 +79,34 @@ export default function NovoAgendamentoModal({ slotInicial, erro, onSave, onClos
     return repetir ? { ...base, repetir: { diasSemana, dataFim: repetirAte } } : base;
   }
 
-  const recorrenciaIncompleta = repetir && (diasSemana.length === 0 || !repetirAte);
+  const recorrenciaIncompleta = !comPacote && repetir && (diasSemana.length === 0 || !repetirAte);
+
+  // Pacote: vende (se for o caso) e agenda as sessões com ele, sem a etapa de pagamento.
+  async function agendarComPacote() {
+    setErroVenda(null);
+    let id = pacoteEmUso?._id ?? pacoteVendido?._id;
+    if (!id) {
+      try {
+        const resposta = await venderPacote({ pacienteId: paciente._id, servicoId: servico._id, formaPagamento: formaPacote });
+        setPacoteVendido(resposta.data);
+        id = resposta.data._id;
+      } catch (err) {
+        setErroVenda(err);
+        return false;
+      }
+    }
+    return onSave({
+      data: form.data,
+      horaInicio: form.horaInicio,
+      horaFim: form.horaFim,
+      salaId: form.salaId,
+      pacienteId: paciente._id,
+      profissionalId: form.profissionalId,
+      servicoId: servico._id,
+      pacoteId: id,
+      repetir: quantas > 1 ? { quantidade: quantas } : undefined,
+    });
+  }
 
   function irParaPagamento() {
     setForm((atual) => comFormaInicial(atual));
@@ -78,7 +130,7 @@ export default function NovoAgendamentoModal({ slotInicial, erro, onSave, onClos
               <span>{[paciente?.nome, form.data && new Date(`${form.data}T12:00:00`).toLocaleDateString(localeAtual()), form.horaInicio].filter(Boolean).join(' · ')}</span>
             </p>
 
-            <FormaPagamentoCampos form={form} setForm={setForm} plano={plano} />
+            <FormaPagamentoCampos form={form} setForm={setForm} plano={plano} servico={servico} />
 
             <button type="button" className="btn btn--ghost btn--sm pagamento-voltar" onClick={() => setEtapa('dados')}>
               <IconeSetaEsq />
@@ -106,17 +158,38 @@ export default function NovoAgendamentoModal({ slotInicial, erro, onSave, onClos
           />
 
           <ModalForm
-            erro={erro}
+            erro={erroVenda ?? erro}
             fechar={fechar}
-            submitLabel={repetir ? tr('Agendar série') : tr('Agendar')}
+            submitLabel={vendendo && !pacoteVendido ? tr('Vender pacote e agendar') : comPacote ? tr('Agendar') : repetir ? tr('Agendar série') : tr('Agendar')}
             loadingLabel={tr('Agendando...')}
             submitDisabled={!paciente || horarioInvalido(form) || recorrenciaIncompleta || dados.faltando.length > 0}
-            onSubmit={irParaPagamento}
+            onSubmit={comPacote ? agendarComPacote : irParaPagamento}
           >
-            <AgendamentoCampos form={form} setForm={setForm} paciente={paciente} {...dados} />
+            <AgendamentoCampos
+              form={pacoteEmUso ? { ...form, servicoId: String(pacoteEmUso.servicoId) } : form}
+              setForm={setForm}
+              paciente={paciente}
+              servicoTravado={!!pacoteEmUso}
+              semConvenio={comPacote}
+              {...dados}
+            />
+            {(disponiveis.length > 0 || vendendo) && (
+              <PacoteNoAgendamento
+                pacotes={disponiveis}
+                pacoteId={pacoteEmUso?._id ?? ''}
+                onPacote={setPacoteEscolhido}
+                servico={servico}
+                vendendo={vendendo}
+                forma={formaPacote}
+                onForma={setFormaPacote}
+                quantidade={quantidade}
+                onQuantidade={setQuantidade}
+                maximo={maximo}
+              />
+            )}
             {foraDoHorario && <p className="alert alert--warning" role="note">{foraDoHorario}</p>}
 
-            <fieldset className="modal-form__section">
+            {!comPacote && <fieldset className="modal-form__section">
               <legend>{tr('Recorrência')}</legend>
 
               <label className="check agendamento-repetir">
@@ -141,7 +214,7 @@ export default function NovoAgendamentoModal({ slotInicial, erro, onSave, onClos
                   </div>
                 </div>
               )}
-            </fieldset>
+            </fieldset>}
           </ModalForm>
         </div>
       )}

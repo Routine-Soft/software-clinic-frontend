@@ -678,6 +678,8 @@
 /* A tela já tem o título no cabeçalho da janela: some o título repetido e a margem de página. */
 .config-janela__conteudo .page { width: 100%; padding: 0; margin: 0; max-width: none; }
 .config-janela__conteudo .page-title { display: none; }
+/* Dentro da janela, a rolagem é uma só (a da janela): as listas mostram tudo, sem rolagem própria pela metade. */
+.config-janela__conteudo .crud-lista { max-height: none; overflow: visible; }
 
 @keyframes config-app-entra { from { opacity: 0; transform: translateY(6px) scale(0.96); } }
 

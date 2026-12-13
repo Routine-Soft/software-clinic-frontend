@@ -8,7 +8,7 @@ const FORMAS = [
   ['cartao_credito', ROTULO_FORMA.cartao_credito],
   ['cartao_debito', ROTULO_FORMA.cartao_debito],
   ['convenio', tr('Convênio (pago pelo plano)')],
-  ['pacote', tr('Pacote com cobrança à parte')],
+  ['pacote', tr('Pacote')],
   ['outras', tr('Outras formas')],
   ['semForma', tr('Sem forma registrada')],
 ];

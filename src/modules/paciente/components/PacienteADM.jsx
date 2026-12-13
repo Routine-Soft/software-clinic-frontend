@@ -22,6 +22,8 @@ import SeloTeste from './SeloTeste';
 import { tr } from '@/i18n';
 import { planoQueLibera, usePlano } from '@/modules/plano/plano.contexto';
 import SeloPago from '@/modules/plano/components/SeloPago';
+import PacotesDoPacienteModal from '@/modules/pacote/components/PacotesDoPacienteModal';
+import { useAuthContext } from '@/hooks/useAuthContext';
 
 // Pacientes e prontuários na mesma tela. Consultas e o botão do prontuário só aparecem para quem
 // pode abrir prontuários (profissional de saúde); a recepção vê o cadastro, sem nada clínico.
@@ -41,6 +43,10 @@ export default function PacienteADM() {
   const [pacienteEditando, setPacienteEditando] = useState(null);
   const [pacienteAcompanhamento, setPacienteAcompanhamento] = useState(null);
   const [pacienteEmJanela, setPacienteEmJanela] = useState(null);
+  const [pacientePacotes, setPacientePacotes] = useState(null);
+  // Vender e encerrar pacote: quem recebe (administração e recepção). O profissional só vê.
+  const { hasRole } = useAuthContext();
+  const podeGerirPacotes = hasRole('admin') || hasRole('recepcao');
   const [confirmandoId, setConfirmandoId] = useState(null);
   // Seleção para ligar/desligar os lembretes no WhatsApp de vários pacientes de uma vez.
   const [selecionados, setSelecionados] = useState([]);
@@ -377,6 +383,15 @@ export default function PacienteADM() {
                             <button
                               type="button"
                               className="icon-btn"
+                              aria-label={tr('Pacotes e pagamentos de {nome}', { nome: paciente.nome })}
+                              title={tr('Pacotes e pagamentos')}
+                              onClick={() => setPacientePacotes(paciente)}
+                            >
+                              <Icone>{ICONES.receita}</Icone>
+                            </button>
+                            <button
+                              type="button"
+                              className="icon-btn"
                               aria-label={tr('Enviar termo de consentimento para {nome}', { nome: paciente.nome })}
                               title={tr('Termo de consentimento')}
                               onClick={() => navigate('/termos-consentimento', { state: { pacienteId: paciente._id } })}
@@ -433,6 +448,10 @@ export default function PacienteADM() {
           onSave={addPaciente}
           onClose={() => setCriandoPaciente(false)}
         />
+      )}
+
+      {pacientePacotes && (
+        <PacotesDoPacienteModal paciente={pacientePacotes} podeGerir={podeGerirPacotes} onClose={() => setPacientePacotes(null)} />
       )}
 
       {pacienteEmJanela && <ProntuarioModal paciente={pacienteEmJanela} onClose={fecharProntuario} />}

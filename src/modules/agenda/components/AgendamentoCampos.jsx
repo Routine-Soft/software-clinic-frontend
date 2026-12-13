@@ -1,11 +1,13 @@
 import { useId, useMemo } from 'react';
 import { horarioInvalido, somarMinutos, DURACAO_PADRAO_MINUTOS, comPrecoDaTabela } from '../agendamento.form';
 import { idsQueAcompanham } from '@/modules/paciente/paciente.utils';
+import ServicoSelect from './ServicoSelect';
 import { tr } from '@/i18n';
 
 // Campos comuns de criar e editar agendamento. O paciente é escolhido fora (PacientePicker) e o pagamento
-// fica em FormaPagamentoCampos.
-export default function AgendamentoCampos({ form, setForm, paciente, profissionais, especialidades, salas, servicos, convenios }) {
+// fica em FormaPagamentoCampos. Sessão de pacote: o serviço vem do pacote (`servicoTravado`) e não há convênio
+// (`semConvenio`: pacote é particular).
+export default function AgendamentoCampos({ form, setForm, paciente, profissionais, especialidades, salas, servicos, convenios, servicoTravado = false, semConvenio = false }) {
   const id = useId();
 
   const profissionaisFiltrados = useMemo(() => {
@@ -88,12 +90,7 @@ export default function AgendamentoCampos({ form, setForm, paciente, profissiona
       <div className="modal-form__row">
         <div className="field">
           <label className="field__label" htmlFor={`${id}-servico`}>{tr('Serviço')}</label>
-          <select id={`${id}-servico`} className="input" value={form.servicoId} onChange={(e) => handleServico(e.target.value)} required>
-            <option value="">{tr('Selecione')}</option>
-            {servicos.map((s) => (
-              <option key={s._id} value={s._id}>{s.nome} ({s.tipo})</option>
-            ))}
-          </select>
+          <ServicoSelect id={`${id}-servico`} servicos={servicos} valor={form.servicoId} convenioId={form.convenioId} onChange={handleServico} disabled={servicoTravado} />
         </div>
 
         <div className="field">
@@ -125,7 +122,7 @@ export default function AgendamentoCampos({ form, setForm, paciente, profissiona
       </div>
       {horarioInvalido(form) && <p className="modal-form__hint modal-form__hint--erro">{tr('O horário final precisa ser depois do inicial.')}</p>}
 
-      <div className="field">
+      {!semConvenio && <div className="field">
         <label className="field__label" htmlFor={`${id}-convenio`}>{tr('Convênio')}</label>
         <select id={`${id}-convenio`} className="input" value={form.convenioId} onChange={(e) => handleConvenio(e.target.value)} required>
           <option value="" disabled>{convenios.length ? tr('Selecione') : tr('Nenhum convênio cadastrado')}</option>
@@ -133,7 +130,7 @@ export default function AgendamentoCampos({ form, setForm, paciente, profissiona
             <option key={c._id} value={c._id}>{c.nome}</option>
           ))}
         </select>
-      </div>
+      </div>}
     </>
   );
 }

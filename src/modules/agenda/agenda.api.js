@@ -31,6 +31,11 @@ export async function definirRealizadoAgenda(id, realizado) {
   return response;
 }
 
+// Falta numa sessão de pacote: devolver a sessão ao pacote (true) ou contar como usada (false).
+export async function decidirFaltaPacoteAgenda(id, devolver) {
+  return await httpClient.patch(`/agendas/${id}/falta-pacote`, { devolver });
+}
+
 export async function definirFaltaAgenda(id, faltou) {
   const response = await httpClient.patch(`/agendas/${id}/falta`, { faltou });
   return response;

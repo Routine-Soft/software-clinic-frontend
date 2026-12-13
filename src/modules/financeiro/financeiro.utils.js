@@ -42,6 +42,16 @@ export const FORMAS_LANCAMENTO = ['pix', 'dinheiro', 'cartao_credito', 'cartao_d
 export const FORMAS_ATENDIMENTO = ['pix', 'dinheiro', 'cartao_credito', 'cartao_debito'];
 
 // Despesa ou receita avulsa (lançadas à mão no Financeiro).
+// Sessão de pacote: o dinheiro entrou na venda do pacote; a linha da sessão não soma de novo no extrato.
+export function ehSessaoDePacote(linha) {
+  return linha.origem === 'atendimento' && linha.situacao === 'pacote_sessao';
+}
+
+// Venda e devolução de pacote: são cuidadas na tela do paciente (Pacientes → Pacotes e pagamentos).
+export function ehLinhaDePacote(linha) {
+  return linha.origem === 'pacote' || linha.origem === 'devolucao_pacote';
+}
+
 export function ehLancamento(linha) {
   return linha.origem === 'despesa' || linha.origem === 'receita';
 }
@@ -105,7 +115,8 @@ export function textoDaForma(linha) {
   if (linha.origem === 'repasse') return '—';
   if (linha.formas?.length) return linha.formas.map((f) => ROTULO_FORMA[f.tipo] ?? f.tipo).join(' + ');
   if (linha.situacao === 'convenio') return tr('Convênio');
-  if (linha.situacao === 'pacote') return tr('Pacote');
+  if (linha.situacao === 'pacote' || linha.situacao === 'pacote_sessao') return tr('Pacote');
+  if (linha.origem === 'pacote') return ROTULO_FORMA[linha.formaPagamento] ?? linha.formaPagamento ?? '—';
   return '—';
 }
 
@@ -119,6 +130,7 @@ export function situacaoDaLinha(linha) {
     case 'a_pagar': return { texto: tr('A pagar'), tom: 'warning' };
     case 'vencida': return { texto: tr('Vencida'), tom: 'danger' };
     case 'gratuito': return { texto: tr('Gratuito'), tom: 'info' };
+    case 'pacote_sessao': return { texto: tr('Pago no pacote'), tom: 'success' };
     case 'convenio': return { texto: linha.coparticipacaoPaga ? tr('Convênio (coparticipação paga)') : tr('Convênio'), tom: 'info' };
     case 'pacote': return { texto: tr('Pacote: {p0} de {p1} parcelas pagas', { p0: linha.parcelas?.pagas ?? 0, p1: linha.parcelas?.total ?? 0 }), tom: linha.parcelas?.pagas === linha.parcelas?.total ? 'success' : 'warning' };
     default: return { texto: '—', tom: 'info' };
@@ -127,6 +139,8 @@ export function situacaoDaLinha(linha) {
 
 export function descricaoDaLinha(linha) {
   if (linha.origem === 'atendimento') return linha.paciente ?? tr('Paciente removido');
+  if (linha.origem === 'pacote') return tr('Pacote vendido: {nome}', { nome: linha.paciente ?? tr('Paciente removido') });
+  if (linha.origem === 'devolucao_pacote') return tr('Devolução de pacote: {nome}', { nome: linha.paciente ?? tr('Paciente removido') });
   if (linha.origem === 'repasse' && linha.devolucao) return tr('Acerto: {nome} devolveu o que recebeu dos pacientes', { nome: linha.profissional ?? tr('Profissional removido') });
   if (linha.origem === 'repasse') return tr('Repasse para {nome}', { nome: linha.profissional ?? tr('Profissional removido') });
   return linha.descricao;
@@ -134,7 +148,7 @@ export function descricaoDaLinha(linha) {
 
 // Quem recebeu (atendimento) ou quem pagou (despesa e repasse).
 export function responsavelDaLinha(linha) {
-  if (linha.origem === 'atendimento') return linha.recebidoPor ? { nome: linha.recebidoPor.nome, papel: ROTULO_PAPEL[linha.recebidoPor.papel] ?? null } : null;
+  if (linha.origem === 'atendimento' || linha.origem === 'pacote') return linha.recebidoPor ? { nome: linha.recebidoPor.nome, papel: ROTULO_PAPEL[linha.recebidoPor.papel] ?? null } : null;
   return linha.pagoPor ? { nome: linha.pagoPor, papel: null } : null;
 }
 

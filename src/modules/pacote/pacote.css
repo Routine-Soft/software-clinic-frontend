@@ -1,0 +1,63 @@
+/* ===== Pacotes: no agendamento e na tela do paciente ===== */
+.pacote-agendar { display: grid; gap: 12px; }
+.pacote-agendar__opcoes { display: grid; gap: 8px; }
+
+.pacote-opcao,
+.pacote-forma {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; border-radius: var(--radius-md);
+  background: var(--surface-2); border: 1px solid var(--border);
+  cursor: pointer; line-height: 1.45;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.pacote-opcao.is-ativo,
+.pacote-forma.is-ativo { border-color: var(--primary); background: var(--primary-soft); }
+.pacote-opcao input,
+.pacote-forma input { margin-top: 3px; accent-color: var(--primary); }
+.pacote-opcao__texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pacote-opcao__texto span { font-size: 0.85rem; color: var(--text-muted); }
+
+.pacote-venda { display: grid; gap: 10px; padding: 16px; border-radius: var(--radius-lg); background: var(--primary-soft); border: 1px solid var(--primary-ring); }
+.pacote-venda__titulo { margin: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.45; }
+.pacote-venda__titulo span { font-size: 0.85rem; color: var(--text-muted); }
+.pacote-venda__formas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.pacote-forma { align-items: center; background: var(--surface); }
+.pacote-forma span { flex: 1; font-size: 0.9rem; }
+.pacote-agendar__quantas .input { max-width: 140px; }
+
+/* Bloco "Pacotes e pagamentos" do paciente */
+.pacotes-paciente { display: grid; gap: 12px; padding: 18px; }
+.pacotes-paciente__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pacotes-paciente__topo h4 { margin: 0; font-size: 1rem; }
+.pacotes-paciente__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pacote-card {
+  display: grid; gap: 10px; padding: 16px; border-radius: var(--radius-lg);
+  background: var(--surface-2); border: 1px solid var(--border); line-height: 1.5;
+}
+.pacote-card.is-encerrado { opacity: 0.75; }
+.pacote-card__topo { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+.pacote-card__topo strong { font-size: 0.98rem; }
+.pacote-card__meta { font-size: 0.85rem; color: var(--text-muted); }
+.pacote-card__barra { display: flex; gap: 4px; }
+.pacote-card__barra span { flex: 1; height: 8px; border-radius: 999px; background: var(--border); }
+.pacote-card__barra span[data-tipo='realizada'] { background: var(--success); }
+.pacote-card__barra span[data-tipo='agendada'] { background: var(--primary); }
+.pacote-card__barra span[data-tipo='falta'] { background: var(--warning, #f59e0b); }
+.pacote-card__acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pacote-card__restantes { font-weight: 700; color: var(--primary); }
+.pacotes-paciente__vazio { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 12px; color: var(--text-muted); text-align: center; }
+.pacotes-paciente__vazio svg { width: 28px; height: 28px; }
+
+/* Falta numa sessão de pacote: a clínica decide */
+.pacote-falta { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--surface-2); border: 1px solid var(--border); line-height: 1.5; }
+.pacote-falta p { margin: 0; font-size: 0.9rem; }
+.pacote-falta__acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+
+@media (max-width: 640px) {
+  .pacotes-paciente { padding: 16px; }
+  .pacote-falta__acoes .btn,
+  .pacote-card__acoes .btn { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pacote-opcao, .pacote-forma { transition: none; }
+}

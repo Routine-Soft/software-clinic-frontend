@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { IconeBusca, IconeCheck, IconeLapis, IconeLixeira, IconeMais, IconeX } from '@/components/CrudCard/icones';
 import {
-  baixarExtratoCsv, descricaoDaLinha, dinheiro, ehLancamento, formatarDia, responsavelDaLinha, ROTULO_CATEGORIA, situacaoDaLinha, textoDaForma,
+  baixarExtratoCsv, descricaoDaLinha, dinheiro, ehLancamento, ehLinhaDePacote, ehSessaoDePacote, formatarDia, responsavelDaLinha, ROTULO_CATEGORIA, situacaoDaLinha, textoDaForma,
 } from '../financeiro.utils';
 import { tr } from '@/i18n';
 
@@ -16,6 +16,8 @@ function detalheDaLinha(l) {
   if (l.origem === 'atendimento') {
     return [l.servico, l.convenio && l.convenio.toLowerCase() !== 'particular' ? tr('Convênio {p0}', { p0: l.convenio }) : null, l.importado ? tr('importado') : null].filter(Boolean).join(' · ');
   }
+  if (ehSessaoDePacote(l)) return [l.servico, l.pacote ? tr('sessão do pacote {nome} (já entrou na venda)', { nome: l.pacote }) : null].filter(Boolean).join(' · ');
+  if (ehLinhaDePacote(l)) return [l.servico, l.atendimentos ? (l.atendimentos === 1 ? tr('1 atendimento') : tr('{n} atendimentos', { n: l.atendimentos })) : null].filter(Boolean).join(' · ');
   if (ehLancamento(l)) return [ROTULO_CATEGORIA[l.categoria] ?? l.categoria, l.fornecedor, l.recorrente ? tr('mensal') : null].filter(Boolean).join(' · ');
   return l.quantidade === 1 ? tr('1 atendimento') : tr('{n} atendimentos', { n: l.quantidade });
 }
@@ -29,6 +31,10 @@ const PERGUNTA_EXCLUIR = {
 function AcoesDaLinha({ linha, ocupado, onEditar, onPagar, onExcluir }) {
   const [confirmando, setConfirmando] = useState(false);
   const nome = descricaoDaLinha(linha);
+
+  if (ehLinhaDePacote(linha)) {
+    return <div className="extrato-acoes"><span className="extrato-linha__sub">{tr('Em Pacientes')}</span></div>;
+  }
 
   if (confirmando) {
     return (
@@ -53,7 +59,7 @@ function AcoesDaLinha({ linha, ocupado, onEditar, onPagar, onExcluir }) {
           {pago ? tr('Desfazer') : linha.tipo === 'entrada' ? tr('Receber') : tr('Pagar')}
         </button>
       )}
-      {linha.origem !== 'repasse' && (
+      {linha.origem !== 'repasse' && !ehSessaoDePacote(linha) && (
         <button type="button" className="icon-btn" aria-label={tr('Editar {p0}', { p0: nome })} onClick={() => onEditar(linha)}><IconeLapis /></button>
       )}
       <button type="button" className="icon-btn" aria-label={linha.origem === 'repasse' ? tr('Desfazer pagamento de {p0}', { p0: nome }) : tr('Excluir {p0}', { p0: nome })} onClick={() => setConfirmando(true)}>
@@ -78,7 +84,7 @@ export default function ExtratoSecao({ extrato, cortado, loading, nomeArquivo, o
     });
   }, [extrato, filtro, busca]);
 
-  const entradas = linhas.filter((l) => l.tipo === 'entrada').reduce((s, l) => s + l.valor, 0);
+  const entradas = linhas.filter((l) => l.tipo === 'entrada' && !ehSessaoDePacote(l)).reduce((s, l) => s + l.valor, 0);
   const saidas = linhas.filter((l) => l.tipo === 'saida').reduce((s, l) => s + l.valor, 0);
 
   function mudarFiltro(valor) {
@@ -166,7 +172,7 @@ export default function ExtratoSecao({ extrato, cortado, loading, nomeArquivo, o
                     ) : '—'}
                   </span>
                   <span className="extrato-linha__valor">
-                    <strong className="extrato-valor" data-tipo={l.tipo}>{l.tipo === 'saida' ? '−' : '+'} {dinheiro(l.valor)}</strong>
+                    <strong className="extrato-valor" data-tipo={ehSessaoDePacote(l) ? 'neutro' : l.tipo}>{ehSessaoDePacote(l) ? '' : l.tipo === 'saida' ? '− ' : '+ '}{dinheiro(l.valor)}</strong>
                     {l.origem === 'atendimento' && l.repasse > 0 && <span className="extrato-linha__sub">{tr('repasse {p0}', { p0: dinheiro(l.repasse) })}</span>}
                   </span>
                   <AcoesDaLinha linha={l} ocupado={ocupadoId === l._id} onEditar={onEditar} onPagar={onPagar} onExcluir={onExcluir} />

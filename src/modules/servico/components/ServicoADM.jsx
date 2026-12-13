@@ -3,7 +3,7 @@ import { useServicos } from '../servico.hooks';
 import EditarServicoModal from './EditarServicoModal';
 import NovoServicoModal from './NovoServicoModal';
 import { Icone, IconeMais, IconeLapis, IconeLixeira, IconeCheck, IconeX } from '@/components/CrudCard/icones';
-import { formatarPreco, textoComissaoDaLinha } from '../servico.utils';
+import { ehPacote, formatarPreco, textoAtendimentos, textoComissaoDaLinha } from '../servico.utils';
 import { ROTULO_MODULO } from '../servico.form';
 import '../servico.css';
 import { useConvenios } from '@/modules/convenio/convenio.hooks';
@@ -122,14 +122,22 @@ export default function ServicoADM({ className = '' }) {
                   <span className="crud-item__meta">
                     {padrao
                       ? <span className="badge badge--success" title={ROTULO_MODULO[servico.modulo]}>{tr('Padrão do sistema')}</span>
-                      : <span className="badge badge--info">{tr('Consulta')}</span>}
+                      : ehPacote(servico)
+                        ? <span className="badge badge--primary">{tr('Pacote · {p0}', { p0: textoAtendimentos(servico.atendimentos) })}</span>
+                        : <span className="badge badge--info">{tr('Consulta avulsa')}</span>}
                   </span>
                 </div>
 
                 <ul className="servico-precos">
-                  {[{ nome: tr('Padrão'), regra: servico }, ...(servico.tabelaConvenios ?? []).map((linha) => ({ nome: nomeDoConvenio(linha.convenioId), regra: linha }))].map(({ nome, regra }, i) => (
+                  {ehPacote(servico) && (
+                    <li><strong>{tr('Pacote')}:</strong> <span>{formatarPreco(servico.preco)}</span>{servico.precoCartao != null && <span> · {tr('cartão {valor}', { valor: formatarPreco(servico.precoCartao) })}</span>}</li>
+                  )}
+                  {!ehPacote(servico) && servico.precoCartao != null && (
+                    <li><strong>{tr('Cartão')}:</strong> <span>{formatarPreco(servico.precoCartao)}</span></li>
+                  )}
+                  {[{ nome: tr('Padrão'), regra: ehPacote(servico) ? { ...servico, preco: servico.preco / servico.atendimentos } : servico }, ...(servico.tabelaConvenios ?? []).map((linha) => ({ nome: nomeDoConvenio(linha.convenioId), regra: linha }))].map(({ nome, regra }, i) => (
                     <li key={i}>
-                      <strong>{nome}:</strong> <span>{formatarPreco(regra.preco)} ·</span> <span>{textoComissaoDaLinha(regra)}</span>
+                      <strong>{ehPacote(servico) && i === 0 ? tr('Por sessão') : nome}:</strong> <span>{formatarPreco(regra.preco)} ·</span> <span>{textoComissaoDaLinha(regra)}</span>
                     </li>
                   ))}
                 </ul>

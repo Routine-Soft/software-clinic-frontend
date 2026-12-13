@@ -6,7 +6,7 @@ import '@/modules/agenda/agenda.css'
 import './Home.css'
 import ResumoProfissional from './ResumoProfissional'
 
-// Página inicial = a agenda (calendário). Quem atende (profissional, ou a dona que também atende) vê, acima dela, os números dele.
+// Página inicial = a agenda (calendário). Quem atende (profissional, ou a dona ou o super admin que também atendem) vê, acima dela, os números dele.
 export function Home() {
     const { user, hasRole } = useAuthContext()
     const [, setVersao] = useState(0)
@@ -21,7 +21,7 @@ export function Home() {
             <AgendaCalendario
                 enxuto
                 onMudou={() => setVersao((v) => v + 1)}
-                resumo={['profissional', 'admin'].includes(user?.role) ? <ResumoProfissional /> : null}
+                resumo={['profissional', 'admin', 'super_admin'].includes(user?.role) ? <ResumoProfissional /> : null}
             />
         </div>
     )

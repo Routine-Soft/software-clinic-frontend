@@ -8,6 +8,22 @@ function formatarPercentual(valor) {
   return `${Number(valor || 0).toLocaleString(localeAtual(), { maximumFractionDigits: 2 })}%`;
 }
 
+// Serviço com mais de um atendimento = pacote (o paciente paga tudo de uma vez e vai usando as sessões).
+export function ehPacote(servico) {
+  return Number(servico?.atendimentos) > 1;
+}
+
+// Preço no cartão, quando a clínica cadastrou um diferente; senão, o mesmo preço.
+export function precoNoCartao(servico) {
+  const cartao = servico?.precoCartao;
+  return cartao === null || cartao === undefined || cartao === '' ? Number(servico?.preco) || 0 : Number(cartao);
+}
+
+export function textoAtendimentos(n) {
+  const total = Number(n) || 1;
+  return total === 1 ? tr('1 atendimento') : tr('{total} atendimentos', { total });
+}
+
 // Regra (preço + repasse) do serviço para um convênio; sem convênio, ou convênio fora da tabela, vale a padrão.
 export function regraDoServico(servico, convenioId) {
   const linha = convenioId ? (servico?.tabelaConvenios ?? []).find((l) => String(l.convenioId) === String(convenioId)) : null;

@@ -5,6 +5,7 @@ import {
   updateAgenda,
   definirRealizadoAgenda,
   definirFaltaAgenda,
+  decidirFaltaPacoteAgenda,
   marcarPagamentoAgenda,
   cancelarAgenda,
   cancelarGrupoRecorrencia,
@@ -111,10 +112,13 @@ export function useAgendas(filtros = {}) {
     }
   }
 
-  async function marcarFalta(id, faltou) {
+  // `devolverAoPacote` (true/false): decisão da clínica sobre a falta numa sessão de pacote.
+  async function marcarFalta(id, faltou, devolverAoPacote) {
     limparAvisos();
     try {
-      const response = await definirFaltaAgenda(id, faltou);
+      const response = typeof devolverAoPacote === 'boolean'
+        ? await decidirFaltaPacoteAgenda(id, devolverAoPacote)
+        : await definirFaltaAgenda(id, faltou);
       setSuccessMessage(response.message);
       await refreshAgendas();
       return response.data;

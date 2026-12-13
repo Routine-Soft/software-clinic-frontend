@@ -174,8 +174,8 @@ export default function AgendaCalendario({ resumo, onMudou }) {
     return atualizada;
   }
 
-  async function handleFalta(agenda, faltou) {
-    const atualizada = await marcarFalta(agenda._id, faltou);
+  async function handleFalta(agenda, faltou, devolverAoPacote) {
+    const atualizada = await marcarFalta(agenda._id, faltou, devolverAoPacote);
     if (atualizada) {
       setAgendaDetalhes(atualizada);
       mudou();

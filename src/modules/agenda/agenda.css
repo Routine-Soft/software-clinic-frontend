@@ -1383,3 +1383,37 @@
   line-height: 1.5;
   color: var(--text-muted);
 }
+
+/* ===== Seletor de serviço: nome, sessões (1 = azul; mais = roxo) e preço (verde) ===== */
+.servico-select { position: relative; }
+.servico-select__botao {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  text-align: left; cursor: pointer; min-height: 44px; height: auto; padding-block: 8px;
+}
+.servico-select__botao:disabled { cursor: default; opacity: 0.8; }
+.servico-select__botao .servico-opcao { flex: 1; min-width: 0; padding: 0; }
+.servico-select__seta { width: 18px; height: 18px; flex-shrink: 0; color: var(--text-muted); }
+.servico-select__vazio { color: var(--text-muted); padding: 10px 12px; }
+.servico-select__obrigatorio { position: absolute; inset: auto 0 0; height: 1px; opacity: 0; pointer-events: none; }
+.servico-select__lista {
+  position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0;
+  max-height: min(340px, 50vh); overflow-y: auto; margin: 0; padding: 6px; list-style: none;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg); animation: fadeInUp 0.15s var(--ease) backwards;
+}
+.servico-opcao {
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 12px;
+  border-radius: var(--radius-sm); cursor: pointer; line-height: 1.35;
+}
+.servico-opcao.is-ativo { background: var(--primary-soft); }
+.servico-opcao[aria-selected='true'] .servico-opcao__nome { font-weight: 700; }
+.servico-opcao__nome { overflow-wrap: anywhere; }
+.servico-opcao__info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.servico-opcao__sessoes {
+  font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  color: var(--info); background: var(--info-soft);
+}
+.servico-opcao__sessoes[data-varias='true'] { color: var(--violet); background: var(--violet-soft); }
+.servico-opcao__preco { font-weight: 700; color: var(--success); font-size: 0.9rem; }
+.servico-opcao__preco small { margin-left: 6px; font-weight: 600; color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) { .servico-select__lista { animation: none; } }

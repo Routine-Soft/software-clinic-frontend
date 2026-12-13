@@ -624,6 +624,7 @@
 
 .extrato-valor[data-tipo='entrada'] { color: var(--success); }
 .extrato-valor[data-tipo='saida'] { color: var(--danger); }
+.extrato-valor[data-tipo='neutro'] { color: var(--text-muted); font-weight: 600; }
 
 .extrato-lista {
   display: grid;

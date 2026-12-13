@@ -156,3 +156,13 @@
 .servico-nome-repetido p {
   margin: 0;
 }
+
+/* Número de atendimentos com − e + (1 = avulsa; mais = pacote) */
+.servico-atendimentos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 220px;
+}
+.servico-atendimentos .input { text-align: center; }
+.servico-atendimentos .icon-btn { flex-shrink: 0; font-size: 1.2rem; font-weight: 700; }

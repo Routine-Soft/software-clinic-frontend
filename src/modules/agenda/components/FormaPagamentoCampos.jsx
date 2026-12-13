@@ -1,12 +1,13 @@
 import { useId } from 'react';
 import { IconeMais, IconeX } from '@/components/CrudCard/icones';
 import { FORMAS_PAGAMENTO, redistribuir, somaDasFormas } from '../agendamento.form';
-import { formatarPreco } from '@/modules/servico/servico.utils';
+import { formatarPreco, precoNoCartao, regraDoServico } from '@/modules/servico/servico.utils';
 import { tr } from '@/i18n';
 
 // Total, formas de pagamento (divididas igualmente ao incluir ou tirar uma; dá para ajustar à mão) e "gratuito".
 // Usado na 2ª etapa do novo agendamento e na edição.
-export default function FormaPagamentoCampos({ form, setForm, plano = null }) {
+// `servico`: com preço no cartão diferente, pagar tudo numa forma só já troca o total para o preço daquela forma.
+export default function FormaPagamentoCampos({ form, setForm, plano = null, servico = null }) {
   const id = useId();
   const { financeiro } = form;
   const total = Number(financeiro.valor) || 0;
@@ -33,6 +34,12 @@ export default function FormaPagamentoCampos({ form, setForm, plano = null }) {
   function setForma(index, campo, valor) {
     const formasPagamento = [...financeiro.formasPagamento];
     formasPagamento[index] = { ...formasPagamento[index], [campo]: valor };
+    const precoPelaForma = campo === 'tipo' && formasPagamento.length === 1 && servico?.precoCartao != null && !regraDoServico(servico, form.convenioId).doConvenio;
+    if (precoPelaForma) {
+      const novoTotal = valor === 'cartao_credito' || valor === 'cartao_debito' ? precoNoCartao(servico) : Number(servico.preco) || 0;
+      setFinanceiro({ valor: novoTotal, formasPagamento: redistribuir(formasPagamento, novoTotal) });
+      return;
+    }
     setFinanceiro({ formasPagamento });
   }
 
